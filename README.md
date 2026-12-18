@@ -22,7 +22,8 @@
 - Fullscreen companion: the companion presentation fills the second screen (fullscreen theme, MATCH_PARENT, decorFitsSystemWindows off, layoutInDisplayCutoutMode ALWAYS), so there are no black bars and the bottom tab bar is not cut by the navigation-bar inset. Verified on Retroid Pocket Duo Lite Plus.
 - Retroid rumble: Retroid's built-in controller ("Retroid Pocket Controller") is recognised as the handheld's own controls, like AYN's Odin Controller, so game rumble routes to the device motor and the Rumble setting is available on the Duo Lite Plus.
 - Rumble strength steps are +1 over upstream (Weak 1.5 / Normal 2.0 / Strong 2.5, Off unchanged).
-- Latest build: Peanuts 0.2.2.7 (based on upstream 0.2.2.1), see Releases.
+- Persona 5 Royal Asian release (`01004B10157F2000`, 1.0.2) is selected for the Peanuts build: its profile already existed upstream but was not in `peanuts/release-titles.txt` / `nxGames`, so the game showed "Not Supported Yet". Added to both lists; verified on Retroid Pocket Duo Lite Plus (game starts, companion works). The 0.2.2.8 APK is a bundled-kits build (132 MB) because no Asian build kit is published for the remote-kits download.
+- Latest build: Peanuts 0.2.2.8 (based on upstream 0.2.2.1), see Releases.
 
 ## Contents <!-- PEANUTS -->
 
