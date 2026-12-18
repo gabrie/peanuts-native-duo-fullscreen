@@ -17,6 +17,12 @@
 > [!NOTE]
 > Peanuts Native is in development. The current release is on the [releases page](https://github.com/igawa6/peanuts-native/releases). It is not affiliated with Nintendo.
 
+## Local changes in this fork
+
+- Fullscreen companion: the companion presentation fills the second screen (fullscreen theme, MATCH_PARENT, decorFitsSystemWindows off, layoutInDisplayCutoutMode ALWAYS), so there are no black bars and the bottom tab bar is not cut by the navigation-bar inset. Verified on Retroid Pocket Duo Lite Plus.
+- Retroid rumble: Retroid's built-in controller ("Retroid Pocket Controller") is recognised as the handheld's own controls, like AYN's Odin Controller, so game rumble routes to the device motor and the Rumble setting is available on the Duo Lite Plus.
+- Latest build: Peanuts 0.2.2.5 (based on upstream 0.2.2.1), see Releases.
+
 ## Contents <!-- PEANUTS -->
 
 [Supported games](#supported-games) | [Features](#features) | [What you need](#what-you-need) | [Getting started](#getting-started) | [Settings](#settings-worth-knowing) | [Companions](#companions) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
