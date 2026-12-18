@@ -436,10 +436,34 @@ public final class Kits {
         if (p != null && cached(c, p).isFile()) return cached(c, p);
         Kit k = manifest(c).get(titleId);
         File f = k == null ? null : cached(c, k);
-        return f != null && f.isFile() ? f : null;
+        if (f != null && f.isFile()) return f;
+        return bakedKit(c, k);   // PEANUTS fork: a kit the APK carries itself
     }
 
     static File cached(Context c, Kit k) { return new File(dir(c), k.sha256 + ".zip"); }
+
+    /**
+     * PEANUTS fork: a kit the APK itself carries (assets/kits/bundled/&lt;sha256&gt;.zip, -PnxKitsBundled in build.gradle), for a game
+     * whose kit no release publishes (Persona 5 Royal Asian release): into the cache under its SHA-256, checked as a download is.
+     * The cached file when it is there or the APK carries it, null otherwise; every other game downloads as before
+     */
+    static File bakedKit(Context c, Kit k) {
+        if (k == null) return null;
+        File f = cached(c, k);
+        if (f.isFile()) return f;
+        File part = null;
+        try (InputStream in = c.getAssets().open("kits/bundled/" + k.sha256 + ".zip")) {
+            part = partOf(dir(c), k.sha256);
+            String sha;
+            try (OutputStream out = new FileOutputStream(part)) { sha = copy(in, out, k.size, null); }
+            if (!sha.equals(k.sha256)) { part.delete(); return null; }
+            Files.move(part.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            return f;
+        } catch (IOException e) {
+            if (part != null) part.delete();
+            return null;
+        }
+    }
 
     /**
      * The kit a game's build took (fetch), pinned in pin-&lt;title ID&gt;.tsv (a manifest of one row): the packer, the table readers and the pack's record use
@@ -492,6 +516,7 @@ public final class Kits {
         String newer = needsNewer(c, titleId);
         if (newer != null) log.line("build kit: the releases' newer kit of this game needs app " + newer + " or newer; this app keeps the one it has" + (k == null ? "" : " (" + k.version + ")"));
         if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
+        bakedKit(c, k);   // PEANUTS fork: a kit the APK carries itself needs no download (and no allowance for one)
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
         if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: downloading it again"); f.delete(); }
@@ -579,6 +604,7 @@ public final class Kits {
     static boolean bring(Context c, String titleId, Log log) throws IOException {
         Kit k = manifest(c).get(titleId);
         if (k == null || cached(c, k).isFile()) return false;
+        if (bakedKit(c, k) != null) { log.line("build kits: " + k.file + " from the APK"); return true; }   // PEANUTS fork
         download(c, k, null);
         log.line("build kits: " + k.file + " downloaded");
         return true;
@@ -599,7 +625,7 @@ public final class Kits {
         Tally.End end = null;
         for (String id : titleIds) {
             Kit k = m.get(id);
-            if (k == null || cached(c, k).isFile()) continue;
+            if (k == null || cached(c, k).isFile() || bakedKit(c, k) != null) continue;   // PEANUTS fork: carried by the APK
             end = t.stop || Thread.currentThread().isInterrupted() ? Tally.End.STOPPED : !allowed(c) ? Tally.End.OFF : !t.network() ? Tally.End.METERED : null;
             if (end != null) break;
             t.now = id;
