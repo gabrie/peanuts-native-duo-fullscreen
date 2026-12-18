@@ -21,7 +21,8 @@
 
 - Fullscreen companion: the companion presentation fills the second screen (fullscreen theme, MATCH_PARENT, decorFitsSystemWindows off, layoutInDisplayCutoutMode ALWAYS), so there are no black bars and the bottom tab bar is not cut by the navigation-bar inset. Verified on Retroid Pocket Duo Lite Plus.
 - Retroid rumble: Retroid's built-in controller ("Retroid Pocket Controller") is recognised as the handheld's own controls, like AYN's Odin Controller, so game rumble routes to the device motor and the Rumble setting is available on the Duo Lite Plus.
-- Latest build: Peanuts 0.2.2.5 (based on upstream 0.2.2.1), see Releases.
+- Rumble strength steps are +1 over upstream (Weak 1.5 / Normal 2.0 / Strong 2.5, Off unchanged).
+- Latest build: Peanuts 0.2.2.7 (based on upstream 0.2.2.1), see Releases.
 
 ## Contents <!-- PEANUTS -->
 
@@ -1338,3 +1339,4 @@ Everyone who brought code, games and tools to Peanuts Native, with what they mad
 
 The project is licensed GPL-3.0-or-later. Bundled components keep their own licenses: see `android/NOTICE.md` and
 `dm/third_party/README.md`.
+ 
