@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class PadSetup {
     public static final int UNKNOWN = 0, XBOX = 1, NINTENDO = 2, PLAYSTATION = 3;
     /** Rumble strength: off, weak, normal, strong; the factor on the game's rumble */
-    public static final float[] RUMBLE = {0f, 0.5f, 1f, 1.5f};
+    public static final float[] RUMBLE = {0f, 1.5f, 2f, 2.5f};
     public static final String[] RUMBLE_NAMES = {"Off", "Weak", "Normal", "Strong"};
 
     public int layout = UNKNOWN;
