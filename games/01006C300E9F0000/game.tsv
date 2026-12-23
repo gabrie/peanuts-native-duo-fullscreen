@@ -12,9 +12,10 @@ ipa	DragonQuestXIS.ipa
 app_category	public.app-category.role-playing-games
 
 # ---- Versions ----
+build	v196608	1.0.3	main=1719aabfa5eae42b132b65770b871288	subsdk0=93ff8252d975adf07230cb86c83301c5	sdk=fcf93a41b08c5193a1410d262602dc62
 build	v262144	1.0.4	main=1719aabfa5eae42b132b65770b871288	subsdk0=93ff8252d975adf07230cb86c83301c5	sdk=fcf93a41b08c5193a1410d262602dc62
 package	v262144
-shader_versions	v262144
+shader_versions	v196608 v262144
 
 # ---- Files ----
 # subsdk0 is NintendoSDK_movie (main imports from it)
