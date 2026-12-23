@@ -38,15 +38,21 @@ The Duo's built-in controls report themselves as an external USB device ("Retroi
 - Recognizes Retroid's own controls by name (`retroidOwn`) and classifies them as the handheld's built-in pad, the same way upstream already special-cases AYN's "Odin Controller".
 - Raises the rumble strength factors to suit the Duo's motors: Weak / Normal / Strong are **1.5× / 2× / 2.5×** the game's rumble, where upstream uses 0.5× / 1× / 1.5×. The Off setting is unchanged. Rumble is supported on all three Duo machines (Duo, Duo Lite and Duo Lite Plus).
 
-### Additional supported games
+### Games with Chinese-localized / adapted companions
 
-On top of upstream's supported list, this fork adds:
+All games whose second-screen companion has been localized into Chinese and/or adapted here (adapted fullscreen to the Duo Lite Plus 1280×960 panel; terms follow each game's official Chinese text). "Supported upstream" says whether upstream igawa6/peanuts-native supports this version / regional release of the game:
 
-| Game | Title ID | Version | What was added |
-| --- | --- | --- | --- |
-| Dragon Quest Builders 2 (Hong Kong) | `01001C500E72E000` | 1.7.3 | A brand-new game profile: neither the Hong Kong release nor the western one (`010042000A986000`) had a profile upstream. Brought up and verified on the Duo Lite Plus, including capturing 6 runtime GLSLC shaders that were missing from the shader library on first boot. |
-| Persona 5 Royal (Asia) | `01004B10157F2000` | 1.0.2 | Included in this fork's release game list (`nxGames` / `release/release-titles.txt`, 198 → 200 titles) with its first kit version record, so the Asian release is supported out of the box in fork builds. |
-| Dragon Quest XI S: Echoes of an Elusive Age – Definitive Edition | `01006C300E9F0000` | 1.0.3 | Update 1.0.3 (v196608) registered alongside upstream's 1.0.4. The 1.0.3 modules are identical to 1.0.4's, so the same profile and the 1.0.3 companion both work; without this, the game was rejected as "wrong version". |
+| Game | Title ID | Version | Supported upstream | Adaptation / localization |
+| --- | --- | --- | --- | --- |
+| [Final Fantasy Resonance (Asia)](https://github.com/gabrie/Peanuts-Native-Companion-FF-Resonance-CN) | `0100B8A026F14000` | 1.0.1 | Yes | Full Chinese second-screen UI (map / party / items / quests / compendium / log), text and font read from the player's game files at runtime; Asian-release ID and Lite layout adaptation. |
+| [Super Mario Bros. Wonder](https://github.com/gabrie/Peanuts-Native-Companion-Mario-Wonder-CN) | `010015100B514000` | 1.2.1 | Yes | All UI labels localized; course and world names read from the game's official Chinese text; 1280×960 fullscreen adaptation. |
+| [The Legend of Zelda: Echoes of Wisdom](https://github.com/gabrie/Peanuts-Native-Companion-Echoes-of-Wisdom-CN) | `01008CF01BAAC000` | 1.1.0 | Yes | Official companion canvas and layout adapted to 1280×960; text follows the game's localization, so it shows Chinese when the game does. |
+| [The Legend of Zelda: Breath of the Wild](https://github.com/gabrie/Peanuts-Native-Companion-Breath-of-the-Wild-CN) | `01007EF00011E000` | 1.9.0 | Yes | Chinese second screen, terms matched to the game's official Simplified Chinese, bundled Chinese font atlas, 1280×960 adaptation. |
+| [The Legend of Zelda: Tears of the Kingdom](https://github.com/gabrie/Peanuts-Native-Companion-Tears-of-the-Kingdom-Wild-CN) | `0100F2C0115B6000` | 1.4.3 | Yes | Chinese second screen with the Chinese art pack (item names / icons) merged into the same zip, 1280×960 adaptation. |
+| [Persona 5 Royal (Asia)](https://github.com/gabrie/Peanuts-Native-Companion-P5R-CN) | `01004B10157F2000` | 1.0.2 | No (only the international release is in upstream's release list; the Asian profile exists upstream but is not released) | This fork adds the Asian release to the release game list (198 → 200 titles) for out-of-the-box support; companion adapted to the Asian ID and fully localized (UI, places, dates, item / skill / Persona names). |
+| [Dragon Quest Builders 2 (Hong Kong)](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | No (neither the Hong Kong nor the western release `010042000A986000` has an upstream profile) | This fork adds a brand-new Hong Kong game profile, brought up and verified (including capturing 6 missing runtime GLSLC shaders); companion adapted from the official European one and localized. |
+| [Dragon Quest XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | No (upstream registers only 1.0.4) | This fork registers 1.0.3 as well (modules identical to 1.0.4; without it the game is rejected as "wrong version"); companion map fills the width and scrolls following the protagonist. Current state only: not localized yet, unfinished. |
+| [Pokémon Legends: Arceus](https://github.com/gabrie/Peanuts-Native-Companion-Pokemon-Arceus-CN) | `01001F5010DFA000` | 1.1.1 | Yes | Fullscreen Chinese second screen: Pokémon / item / move names etc. from the game's official Simplified Chinese tables, hardcoded UI strings translated with official terms. |
 
 ### Unreal Engine 4.18 boot-crash fix
 
