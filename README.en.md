@@ -29,7 +29,7 @@ Upstream shows the companion in a dialog-themed window, which leaves insets arou
 - The window is laid out `MATCH_PARENT` × `MATCH_PARENT` with `setDecorFitsSystemWindows(false)`, so the companion page reaches every edge of the panel.
 - `layoutInDisplayCutoutMode` is set to `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`, so the companion also draws into the display cutout area instead of being letterboxed away from it.
 
-On the Duo Lite Plus this means a companion adapted to 1280×960 covers the entire 4:3 lower screen edge to edge, with no black bars or inset frame.
+On the Duo Lite Plus this means a companion adapted to 1280×960 covers the entire 4:3 lower screen edge to edge, with no black bars or inset frame. The 4:3 screens of the Duo and Duo Lite are supported as well.
 
 ### Retroid Duo rumble support
 
