@@ -36,7 +36,7 @@ On the Duo Lite Plus this means a companion adapted to 1280×960 covers the enti
 The Duo's built-in controls report themselves as an external USB device ("Retroid Pocket Controller"), so upstream treats them as an external pad and rumble does not reach the handheld's motors properly. This fork:
 
 - Recognizes Retroid's own controls by name (`retroidOwn`) and classifies them as the handheld's built-in pad, the same way upstream already special-cases AYN's "Odin Controller".
-- Raises the rumble strength factors to suit the Duo's motors: Weak / Normal / Strong are **1.5× / 2× / 2.5×** the game's rumble, where upstream uses 0.5× / 1× / 1.5×. The Off setting is unchanged.
+- Raises the rumble strength factors to suit the Duo's motors: Weak / Normal / Strong are **1.5× / 2× / 2.5×** the game's rumble, where upstream uses 0.5× / 1× / 1.5×. The Off setting is unchanged. Rumble is supported on all three Duo machines (Duo, Duo Lite and Duo Lite Plus).
 
 ### Additional supported games
 
