@@ -59,9 +59,15 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 勇者斗恶龙 XI S 启动时崩在游戏自己的断言 `PSO CommandMemory OOM Event`。根因在宿主：整个程序快照被塞进每条 BindProgram 记录里（约 280 字节，写在游戏自己的命令内存中），而 UE4.18 的 PSO 命令池是按原生 24 字节记录定的大小，录管线绑定时池子撑爆。本分支版本把快照移到宿主侧去重池，记录恢复 24 字节，与 NVN 原生 BindProgram 命令一致。这修的是 UE4.18 游戏的通用问题，不只是勇者斗恶龙 XI S。
 
+### 下屏底部黑条修复（0.2.2.15）
+
+问题：全部游戏下屏最下面有一条黑条，浅色背景（阿尔宙斯、卡比）最明显。实测窗口 frame 本身吃满 1280×960，不是窗口没吃满；下屏有一条 48px 高的系统导航栏（NavigationBar2），黑条就是它占的底部区域。根因在 `CompanionPresentation`：`layoutInDisplayCutoutMode=ALWAYS` 只改了 `getAttributes()` 返回的对象、没调 `setAttributes()`，改动根本没送到 WindowManager——Lite+ 上 `dumpsys window` 里这个窗口的属性没有 `layoutInDisplayCutoutMode=always`，代码里看着有、运行时没有。
+
+解决：照 `CompanionScreen.edgeToEdge` 的写法 `setAttributes(a)` 真正生效；再加 `FLAG_LAYOUT_NO_LIMITS`（整屏、导航栏之下，照 `BottomScreen`）、导航栏/状态栏颜色设透明、根布局消费 window insets 不留底部 padding。禁区不变：不加 `insetsController.hide(systemBars)`（0.2.2.3 加过，下屏伴随程序直接没了）。
+
 ### 基线与版本
 
-本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.14**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
+本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.15**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
 
 ## 原版项目
 
