@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="status" src="https://img.shields.io/badge/release-0.2.2.1-brightgreen">
+  <img alt="status" src="https://img.shields.io/badge/release-0.2.2.14-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%2013%2B-green">
 </p>
@@ -20,6 +20,8 @@
 
 > [!NOTE]
 > Peanuts Native is in development. The current release is on the [releases page](https://github.com/igawa6/peanuts-native/releases). It is not affiliated with Nintendo.
+
+This fork's current build is **0.2.2.14**. It registers Dragon Quest XI S update **1.0.3** (`01006C300E9F0000`, v196608; its modules are identical to 1.0.4's) alongside 1.0.4, and fixes a boot crash in Unreal Engine 4.18 games: the BindProgram snapshot now lives in a deduplicated host slab instead of inline in the game's command memory, so the PSO command pool no longer runs out (Dragon Quest XI S asserted `PSO CommandMemory OOM Event` at boot).
 
 ## Contents
 
