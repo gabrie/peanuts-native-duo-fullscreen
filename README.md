@@ -2,10 +2,10 @@
   <img src="app/images/logo.svg" alt="Peanuts Native" width="128">
 </p>
 
-<h1 align="center">Peanuts Native — Duo Fullscreen Fork</h1>
+<h1 align="center">Peanuts Native — Duo 全屏 Fork</h1>
 
 <p align="center">
-  Nintendo Switch games running natively on Android dual-screen handhelds, with a live companion on the second screen.
+  在安卓双屏掌机上原生运行 Nintendo Switch 游戏，下屏有实时 companion。
 </p>
 
 <p align="center">
@@ -14,50 +14,50 @@
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%2013%2B-green">
 </p>
 
-> **English** | [中文](README.zh-CN.md)
+> **中文** | [English](README.en.md)
 
 > [!NOTE]
-> This is a fork of Peanuts Native, tuned for the Retroid Pocket Duo series (developed and verified on the Duo Lite Plus, whose second screen is a 4:3 1280×960 panel). It is not affiliated with Nintendo. For everything the original does — how it works, what you need, getting started, settings, companions, FAQ — see the original README linked at the end of this page. This page covers only what this fork adds on top.
+> 这是 Peanuts Native 的一个 fork，针对 Retroid Pocket Duo 系列调校（在 Duo Lite Plus 上开发验证，其下屏是 4:3 的 1280×960 面板）。与任天堂无关。原版的全部内容——原理、需要的东西、上手、设置、companion、常见问题——见本页最后链接的原版 README。本页只讲这个 fork 在原版之上多出来的东西。
 
-## What this fork adds
+## 这个 fork 的额外功能
 
-### 4:3 second-screen fullscreen companion
+### 4:3 下屏全屏 companion
 
-Upstream shows the companion in a dialog-themed window, which leaves insets around it on the second display. This fork makes the companion fill the whole second screen:
+原版把 companion 显示在一个对话框主题的窗口里，在下屏上四周留有边距。这个 fork 让 companion 铺满整个下屏：
 
-- The companion presentation uses a fullscreen theme (`Theme_DeviceDefault_NoActionBar_Fullscreen`) instead of the default dialog theme, so there are no dialog insets.
-- The window is laid out `MATCH_PARENT` × `MATCH_PARENT` with `setDecorFitsSystemWindows(false)`, so the companion page reaches every edge of the panel.
-- `layoutInDisplayCutoutMode` is set to `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`, so the companion also draws into the display cutout area instead of being letterboxed away from it.
+- companion 的 Presentation 改用全屏主题（`Theme_DeviceDefault_NoActionBar_Fullscreen`），不再是默认对话框主题，没有对话框边距。
+- 窗口布局为 `MATCH_PARENT` × `MATCH_PARENT` 并设置 `setDecorFitsSystemWindows(false)`，companion 页面直达面板每一条边。
+- `layoutInDisplayCutoutMode` 设为 `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`，companion 也能画进屏幕挖孔区域，不会被避开挖孔而留黑边。
 
-On the Duo Lite Plus this means a companion adapted to 1280×960 covers the entire 4:3 lower screen edge to edge, with no black bars or inset frame.
+在 Duo Lite Plus 上，适配到 1280×960 的 companion 就能把整块 4:3 下屏边到边铺满，没有黑边、没有内嵌边框。
 
-### Retroid Duo rumble support
+### Retroid Duo 震动支持
 
-The Duo's built-in controls report themselves as an external USB device ("Retroid Pocket Controller"), so upstream treats them as an external pad and rumble does not reach the handheld's motors properly. This fork:
+Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Controller"），原版因此把它当外置手柄，震动到不了掌机自己的马达。这个 fork：
 
-- Recognizes Retroid's own controls by name (`retroidOwn`) and classifies them as the handheld's built-in pad, the same way upstream already special-cases AYN's "Odin Controller".
-- Raises the rumble strength factors to suit the Duo's motors: Weak / Normal / Strong are **1.5× / 2× / 2.5×** the game's rumble, where upstream uses 0.5× / 1× / 1.5×. The Off setting is unchanged.
+- 按名字识别 Retroid 自家手柄（`retroidOwn`），归类为掌机内置手柄，和原版对 AYN「Odin Controller」的特殊处理同理。
+- 震动强度倍率按 Duo 的马达调高：弱 / 中 / 强分别为游戏震动的 **1.5 倍 / 2 倍 / 2.5 倍**，原版是 0.5 / 1 / 1.5 倍。关闭档不变。
 
-### Additional supported games
+### 新增支持的游戏
 
-On top of upstream's supported list, this fork adds:
+在原版支持列表之上，这个 fork 新增：
 
-| Game | Title ID | Version | What was added |
+| 游戏 | Title ID | 版本 | 新增内容 |
 | --- | --- | --- | --- |
-| Dragon Quest Builders 2 (Hong Kong) | `01001C500E72E000` | 1.7.3 | A brand-new game profile: neither the Hong Kong release nor the western one (`010042000A986000`) had a profile upstream. Brought up and verified on the Duo Lite Plus, including capturing 6 runtime GLSLC shaders that were missing from the shader library on first boot. |
-| Persona 5 Royal (Asia) | `01004B10157F2000` | 1.0.2 | Included in this fork's release game list (`nxGames` / `release/release-titles.txt`, 198 → 200 titles) with its first kit version record, so the Asian release is supported out of the box in fork builds. |
-| Dragon Quest XI S: Echoes of an Elusive Age – Definitive Edition | `01006C300E9F0000` | 1.0.3 | Update 1.0.3 (v196608) registered alongside upstream's 1.0.4. The 1.0.3 modules are identical to 1.0.4's, so the same profile and the 1.0.3 companion both work; without this, the game was rejected as "wrong version". |
+| 勇者斗恶龙 建造者 2（港版） | `01001C500E72E000` | 1.7.3 | 全新的游戏 profile：港版和欧美版（`010042000A986000`）在原版都没有 profile。在 Duo Lite Plus 上调通并验证，包括捕获首次启动时 shader 库缺失的 6 个运行时 GLSLC shader。 |
+| 女神异闻录 5 皇家版（亚版） | `01004B10157F2000` | 1.0.2 | 加入本 fork 的发布游戏列表（`nxGames` / `release/release-titles.txt`，198 → 200 个），并补了首个 kit 版本记录，亚版在 fork 构建中开箱支持。 |
+| 勇者斗恶龙 XI S：寻觅逝去的时光 – Definitive Edition | `01006C300E9F0000` | 1.0.3 | 在原版 1.0.4 之外补登记 1.0.3 更新（v196608）。1.0.3 的模块与 1.0.4 完全相同，同一套 profile 和配 1.0.3 的 companion 都能用；不补登记时游戏会被报 "wrong version" 拒绝。 |
 
-### Unreal Engine 4.18 boot-crash fix
+### Unreal Engine 4.18 启动崩溃修复
 
-Dragon Quest XI S crashed at boot with the game's own assertion `PSO CommandMemory OOM Event`. The cause was in the host: the whole program snapshot was stored inline in each BindProgram record (~280 bytes written into the game's own command memory), and UE4.18's PSO command pool is sized for the native 24-byte record, so recording pipeline binds overflowed it. This fork moves the snapshot into a deduplicated host-side slab and keeps the record at 24 bytes, as NVN's own BindProgram command. This fixes the crash for UE4.18 games generally, not just Dragon Quest XI S.
+勇者斗恶龙 XI S 启动时崩在游戏自己的断言 `PSO CommandMemory OOM Event`。根因在宿主：整个程序快照被塞进每条 BindProgram 记录里（约 280 字节，写在游戏自己的命令内存中），而 UE4.18 的 PSO 命令池是按原生 24 字节记录定的大小，录管线绑定时池子撑爆。本 fork 把快照移到宿主侧去重池，记录恢复 24 字节，与 NVN 原生 BindProgram 命令一致。这修的是 UE4.18 游戏的通用问题，不只是勇者斗恶龙 XI S。
 
-### Base and version
+### 基线与版本
 
-This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.14**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
+本 fork 基于原版 dev 线（0.2.2.12 dev 基线），不是原版最后一个正式版；当前构建为 **0.2.2.14**。和原版一样，APK 不捆绑任何 companion，companion 以 `.dsmod.zip` 单独安装。
 
-## Original project
+## 原版项目
 
-Everything else — the full feature list, supported games table, setup, settings, companion system, FAQ, credits and license — is upstream's. Read the original README here:
+其余一切——完整功能表、支持游戏表、安装、设置、companion 系统、常见问题、致谢与许可——都是原版的。原版 README 在这里：
 
-**[igawa6/peanuts-native — original README](https://github.com/igawa6/peanuts-native#readme)**
+**[igawa6/peanuts-native — 原版 README](https://github.com/igawa6/peanuts-native#readme)**
