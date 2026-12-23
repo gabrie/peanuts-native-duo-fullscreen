@@ -53,6 +53,7 @@ All games whose second-screen companion has been localized into Chinese and/or a
 | [Dragon Quest Builders 2 (HK)](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | No | This fork adds a brand-new Hong Kong game profile, brought up and verified (including capturing 6 missing runtime GLSLC shaders); companion adapted from the official European one and localized. |
 | [Dragon Quest XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | No | This fork registers 1.0.3 as well (modules identical to 1.0.4; without it the game is rejected as "wrong version"); companion map fills the width and scrolls following the protagonist. Current state only: not localized yet, unfinished. |
 | [Pokémon Legends: Arceus](https://github.com/gabrie/Peanuts-Native-Companion-Pokemon-Arceus-CN) | `01001F5010DFA000` | 1.1.1 | Yes | Fullscreen Chinese second screen: Pokémon / item / move names etc. from the game's official Simplified Chinese tables, hardcoded UI strings translated with official terms. |
+| [Kirby and the Forgotten Land](https://github.com/gabrie/Peanuts-Native-Companion-Kirby-FL-CN) | `01004D300C5AE000` | 1.1.0 | Yes | Fullscreen Chinese second screen: stage / mission / copy-ability text from the game's official Simplified Chinese tables; fixes the original companion's no-follow bug (holder in a thread stack/TLS mapping refused by the host read, pipe fallback read) and three font bugs. |
 
 ### Unreal Engine 4.18 boot-crash fix
 

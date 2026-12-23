@@ -53,6 +53,7 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 | [勇者斗恶龙 建造者 2（港版）](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | 否 | 本分支版本新增港版游戏档案并调通验证（含捕获 6 个缺失的运行时 GLSLC 着色器）；伴随程序由官方欧版适配港版并汉化。 |
 | [勇者斗恶龙 XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | 否 | 本分支版本补登记 1.0.3（模块与 1.0.4 相同，不补会被报 "wrong version"）；伴随程序地图铺满全宽、跟随主角滚动。现状版，未汉化、未做完。 |
 | [宝可梦传说 阿尔宙斯](https://github.com/gabrie/Peanuts-Native-Companion-Pokemon-Arceus-CN) | `01001F5010DFA000` | 1.1.1 | 是 | 下屏全屏汉化：宝可梦名 / 道具 / 招式等走游戏官方简中文本表，硬编码界面字符串按官方用词翻译。 |
+| [星之卡比 探索发现](https://github.com/gabrie/Peanuts-Native-Companion-Kirby-FL-CN) | `01004D300C5AE000` | 1.1.0 | 是 | 下屏全屏汉化：关卡 / 任务 / 复制能力等走游戏官方简中文本表；修复原伴随程序下屏不跟随（holder 在线程栈映射读被拒，pipe 兜底读）与字体三处 bug。 |
 
 ### Unreal Engine 4.18 启动崩溃修复
 
