@@ -42,16 +42,16 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 下面是全部做过下屏汉化 / 适配的游戏（下屏按 Duo Lite Plus 的 1280×960 全屏适配，名词按游戏官方中文）。「原版是否支持」指原版 igawa6/peanuts-native 是否支持该游戏的这个版本 / 地区版：
 
-| 游戏 | Title ID | 版本 | 原版是否支持 | 适配 / 汉化内容 |
+| 游戏 | Title ID | 版本 | 原版 | 适配 / 汉化 |
 | --- | --- | --- | --- | --- |
 | [最终幻想 共鸣（亚版）](https://github.com/gabrie/Peanuts-Native-Companion-FF-Resonance-CN) | `0100B8A026F14000` | 1.0.1 | 是 | 下屏全部界面中文化（地图 / 队伍 / 道具 / 任务 / 图鉴 / 日志），文本与字体运行时读游戏文件；亚版编号适配、Lite 下屏布局。 |
 | [超级马力欧兄弟 惊奇](https://github.com/gabrie/Peanuts-Native-Companion-Mario-Wonder-CN) | `010015100B514000` | 1.2.1 | 是 | 界面标签全部汉化，课程名 / 世界名读游戏官方中文，1280×960 满屏适配。 |
 | [塞尔达传说 智慧再现](https://github.com/gabrie/Peanuts-Native-Companion-Echoes-of-Wisdom-CN) | `01008CF01BAAC000` | 1.1.0 | 是 | 官方伴随程序画布与布局适配 1280×960；文字读游戏本地化，游戏切中文即中文显示。 |
 | [塞尔达传说 旷野之息](https://github.com/gabrie/Peanuts-Native-Companion-Breath-of-the-Wild-CN) | `01007EF00011E000` | 1.9.0 | 是 | 下屏汉化，名词对照游戏官方简中，自带中文字体图集，1280×960 适配。 |
 | [塞尔达传说 王国之泪](https://github.com/gabrie/Peanuts-Native-Companion-Tears-of-the-Kingdom-Wild-CN) | `0100F2C0115B6000` | 1.4.3 | 是 | 下屏汉化，中文美术包（物品名 / 图标）并入同一 zip，1280×960 适配。 |
-| [女神异闻录 5 皇家版（亚版）](https://github.com/gabrie/Peanuts-Native-Companion-P5R-CN) | `01004B10157F2000` | 1.0.2 | 否（原版只有国际版进发布列表；亚版有档案但未发布） | 本分支版本把亚版加入发布游戏列表（198 → 200 个）开箱支持；伴随程序适配亚版编号并全汉化（界面、地点、日期、物品 / 技能 / 人格面具名）。 |
-| [勇者斗恶龙 建造者 2（港版）](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | 否（港版和欧美版 `010042000A986000` 原版都没有档案） | 本分支版本新增港版游戏档案并调通验证（含捕获 6 个缺失的运行时 GLSLC 着色器）；伴随程序由官方欧版适配港版并汉化。 |
-| [勇者斗恶龙 XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | 否（原版只登记 1.0.4） | 本分支版本补登记 1.0.3（模块与 1.0.4 相同，不补会被报 "wrong version"）；伴随程序地图铺满全宽、跟随主角滚动。现状版，未汉化、未做完。 |
+| [女神异闻录 5 皇家版（亚版）](https://github.com/gabrie/Peanuts-Native-Companion-P5R-CN) | `01004B10157F2000` | 1.0.2 | 否 | 本分支版本把亚版加入发布游戏列表（198 → 200 个）开箱支持；伴随程序适配亚版编号并全汉化（界面、地点、日期、物品 / 技能 / 人格面具名）。 |
+| [勇者斗恶龙 建造者 2（港版）](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | 否 | 本分支版本新增港版游戏档案并调通验证（含捕获 6 个缺失的运行时 GLSLC 着色器）；伴随程序由官方欧版适配港版并汉化。 |
+| [勇者斗恶龙 XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | 否 | 本分支版本补登记 1.0.3（模块与 1.0.4 相同，不补会被报 "wrong version"）；伴随程序地图铺满全宽、跟随主角滚动。现状版，未汉化、未做完。 |
 | [宝可梦传说 阿尔宙斯](https://github.com/gabrie/Peanuts-Native-Companion-Pokemon-Arceus-CN) | `01001F5010DFA000` | 1.1.1 | 是 | 下屏全屏汉化：宝可梦名 / 道具 / 招式等走游戏官方简中文本表，硬编码界面字符串按官方用词翻译。 |
 
 ### Unreal Engine 4.18 启动崩溃修复
