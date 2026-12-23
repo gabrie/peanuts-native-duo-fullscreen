@@ -67,6 +67,15 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 注意：上面四样（`setAttributes`、`FLAG_LAYOUT_NO_LIMITS`、导航栏/状态栏透明、根布局消费 insets）是 2026-12-23 一次一起上的，Gabrie 实机确认黑条消失，但哪一样是决定性的**尚未隔离验证**——没有逐样单独开关测过。以后改这块别凭猜删任何一样；要删先逐样隔离实测。
 
+### fuzz 定时任务失败修复（2026-12-23）
+
+问题：fuzz 定时任务（run 51308341984，黑条提交 0ddba67）失败，两个 harness 报新 finding，与黑条改动无关，是解析器对损坏文件的拒绝不干净：
+
+1. `nup`：大 zstd 文件流式读取时，截断的 zstd 帧由 `ZstdFile.read` 抛 `EOFError`，不是代码只接的 `ZstdError`，逃出了声明的拒绝 `nup.Error`。解决：`packer/nup.py` 流式读同时接 `EOFError`，转成 `nup.Error`。
+2. `shader_split`：`scan_blob` 扫到 NARC 容器时 `cra.narc_members` 抛 `cra.Error` 没人接（声明的拒绝是 `red()` 的 `[RED]` SystemExit）；且截断的 NARC 头/BTAF/成员表会抛 `struct.error`，`cra.undo` 解包损坏成员也会抛非 `cra.Error`。解决：`packer/shader_split.py` 把 `cra.Error` 转 `red()`；`packer/cra.py` 对截断 NARC/MMMM/LZ 成员和 LZ4/zstd 解包失败统一抛 `cra.Error`。
+
+验证：本地 atheris 同款引擎复现两个 finding，修后 nup、shader_split 各跑 180 秒干净，其余四个 harness（nacp、nso、romfs、uepak）各 180 秒也干净。CI 的 3 个 error 是两个 harness 的 `::error` 加 runner 的 exit code 注解。未把 crash 输入加进 `packer/fuzz/corpus/`（连接器推不了二进制文件），回归靠下一次定时 fuzz。
+
 ### 基线与版本
 
 本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.15**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
