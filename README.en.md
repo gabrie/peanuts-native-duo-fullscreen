@@ -59,9 +59,17 @@ All games whose second-screen companion has been localized into Chinese and/or a
 
 Dragon Quest XI S crashed at boot with the game's own assertion `PSO CommandMemory OOM Event`. The cause was in the host: the whole program snapshot was stored inline in each BindProgram record (~280 bytes written into the game's own command memory), and UE4.18's PSO command pool is sized for the native 24-byte record, so recording pipeline binds overflowed it. This fork moves the snapshot into a deduplicated host-side slab and keeps the record at 24 bytes, as NVN's own BindProgram command. This fixes the crash for UE4.18 games generally, not just Dragon Quest XI S.
 
+### Second-screen bottom black bar fix (0.2.2.15)
+
+Problem: every game had a black bar at the very bottom of the second screen, most visible on light backgrounds (Arceus, Kirby). The window frame itself measured a full 1280×960; the bar was the 48px system navigation bar (NavigationBar2) on the second display. Root cause in `CompanionPresentation`: `layoutInDisplayCutoutMode=ALWAYS` only mutated the object returned by `getAttributes()` and never called `setAttributes()`, so the change never reached WindowManager — `dumpsys window` on the Lite+ showed no `layoutInDisplayCutoutMode=always` on this window. Present in code, absent at runtime.
+
+Fix: `setAttributes(a)` as in `CompanionScreen.edgeToEdge`; plus `FLAG_LAYOUT_NO_LIMITS` (whole screen, under a navigation bar if the display has one, as `BottomScreen`), transparent navigation/status bar colors, and the root layout consuming window insets with no bottom padding. Still forbidden: `insetsController.hide(systemBars)` (tried in 0.2.2.3, the second-screen companion disappeared).
+
+Note: the four changes above (`setAttributes`, `FLAG_LAYOUT_NO_LIMITS`, transparent system bars, root consuming insets) landed together on 2026-12-23 and Gabrie confirmed on device that the bar is gone, but which one is decisive has **not been isolated** — none was toggled individually. Do not remove any of them on a guess; isolate-test first.
+
 ### Base and version
 
-This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.14**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
+This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.15**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
 
 ## Original project
 

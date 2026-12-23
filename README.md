@@ -65,6 +65,8 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 解决：照 `CompanionScreen.edgeToEdge` 的写法 `setAttributes(a)` 真正生效；再加 `FLAG_LAYOUT_NO_LIMITS`（整屏、导航栏之下，照 `BottomScreen`）、导航栏/状态栏颜色设透明、根布局消费 window insets 不留底部 padding。禁区不变：不加 `insetsController.hide(systemBars)`（0.2.2.3 加过，下屏伴随程序直接没了）。
 
+注意：上面四样（`setAttributes`、`FLAG_LAYOUT_NO_LIMITS`、导航栏/状态栏透明、根布局消费 insets）是 2026-12-23 一次一起上的，Gabrie 实机确认黑条消失，但哪一样是决定性的**尚未隔离验证**——没有逐样单独开关测过。以后改这块别凭猜删任何一样；要删先逐样隔离实测。
+
 ### 基线与版本
 
 本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.15**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
