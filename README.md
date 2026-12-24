@@ -92,9 +92,15 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 解决：把 slab 修复逐字移植到本地 `dm/gfx/nvn/hle_nvn.c`（diff 与 `c4746e4ff` 同为 47 行增、3 行删），记录恢复 24 字节，出 0.2.2.17（包名、显示名、其余构建参数同 0.2.2.16，pack stage 用环境变量 `NX_PACK_STAGE=<stage 目录>`）。教训：本地构建前必须逐项核对仓库里全部宿主修复都在本地树里，不能只抽查。
 
+### P5R 亚版 kit 捆入 APK 进 main（0.2.2.18）
+
+问题：女神异闻录 5 皇家版亚版的 build kit 没有任何 release 发布，必须捆进 APK（构建参数 `-PnxKitsBundled=01004B10157F2000`）；但实现它的代码（`app/build.gradle` 的 `-PnxKitsBundled` 开关、`Kits.java` 的 `bakedKit()`）只在 Ubuntu 旧本地树里、从未进本仓库 main。从 main 编译时该参数被静默忽略，kit 不会捆进去，P5R 亚版就没法构建。
+
+解决：把这两处移植进 main（`app/build.gradle` +18 行、`Kits.java` +30/-2 行），在 Ubuntu 的 main 本地份上编译 0.2.2.18（包名 `dev.nxnative.android.duo`、显示名 Peanuts Duo、不捆绑伴随程序、P5R kit 在 `assets/kits/bundled/`），Gabrie 实机验证通过（DQXI 不崩、P5R kit 正常）后提交。规矩自此：peanutduo 在 Ubuntu 上只能有一份源码、必须与 GitHub 当前 main 一致；改动先在 Ubuntu 同步 main 后改、编译、Gabrie 测通过、再提交 GitHub，禁止本地树与仓库各改各的。
+
 ### 基线与版本
 
-本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.17**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
+本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.18**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
 
 ## 原版项目
 

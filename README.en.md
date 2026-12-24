@@ -83,9 +83,15 @@ Root cause: not the renamed package, data directory, or shader pack. 0.2.2.15/0.
 
 Fix: ported the slab fix verbatim into local `dm/gfx/nvn/hle_nvn.c` (same 47 insertions / 3 deletions as `c4746e4ff`), restoring the 24-byte record, and built 0.2.2.17 (same package, label, and build flags as 0.2.2.16; pack stage via the `NX_PACK_STAGE=<stage dir>` environment variable). Lesson: before a local build, verify every host fix in the repository is present in the local tree — do not spot-check.
 
+### Persona 5 Royal Asian kit bundled into the APK, landed in main (0.2.2.18)
+
+Problem: no release publishes a build kit for the Asian release of Persona 5 Royal, so the APK must carry it itself (build flag `-PnxKitsBundled=01004B10157F2000`); but the code implementing that (the `-PnxKitsBundled` switch in `app/build.gradle` and `bakedKit()` in `Kits.java`) lived only in the old local Ubuntu tree and never landed in this repository's main. Building from main silently ignored the flag, the kit was not bundled, and the Asian release could not be built.
+
+Fix: ported both pieces into main (`app/build.gradle` +18 lines, `Kits.java` +30/-2 lines), built 0.2.2.18 from the local main checkout on Ubuntu (package `dev.nxnative.android.duo`, label Peanuts Duo, no companion bundled, P5R kit under `assets/kits/bundled/`), and committed after Gabrie verified it on device (DQXI no longer crashes, P5R kit works). Rule from here on: exactly one peanutduo source tree on Ubuntu, always matching GitHub's current main; sync main on Ubuntu first, change and build there, Gabrie verifies, then commit to GitHub — never let the local tree and the repository drift apart.
+
 ### Base and version
 
-This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.17**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
+This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.18**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
 
 ## Original project
 

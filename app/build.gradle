@@ -94,6 +94,12 @@ if (!(nxPackEngine in ['fake', 'native'])) throw new GradleException("nxPackEngi
 def nxKits = providers.gradleProperty('nxKits').getOrElse('bundled')
 if (!(nxKits in ['bundled', 'remote'])) throw new GradleException("nxKits must be bundled or remote, not $nxKits")
 if (nxKits == 'remote' && !(nxGenericHost && nxPackEngine == 'native')) throw new GradleException('-PnxKits=remote needs the generic host and the native pack engine')
+// PEANUTS fork: -PnxKitsBundled=<title ID>[,<title ID>...] with -PnxKits=remote also carries those games' build kits in the APK
+// (assets/kits/bundled/<sha256>.zip, Kits.bakedKit), for a game whose kit no release publishes (Persona 5 Royal Asian release);
+// every other game's kit is still downloaded as remote does
+def nxKitsBundled = providers.gradleProperty('nxKitsBundled').getOrElse('').split(',').collect { it.trim().toUpperCase() }.findAll { it }
+if (nxKitsBundled && nxKits != 'remote') throw new GradleException('-PnxKitsBundled needs -PnxKits=remote')
+nxKitsBundled.each { if (!(it in nxGames)) throw new GradleException("-PnxKitsBundled: $it is not in nxGames") }
 // the releases' signing key (BUILD-KITS.md, Signing): a remote app takes a fetched manifest, history or index only with its signature (Kits.signed).
 // kits/signing-key.pub (kits.py keygen), or -PnxKitsKey=<file> for a test key
 // mod kits (BUILD-KITS.md, "Mod kits"): a bundled APK brings each port's newest kit, a remote one gets it when the mod is added; -PnxModKits=true (the default)
@@ -966,6 +972,7 @@ if (nxGenericHost) {
         inputs.property('commit', commit ?: 'unknown')
         inputs.files(fileTree(kitNotes), new File(repo, 'scripts/kits.py'), new File(repo, 'kits/first-versions.tsv'))
         inputs.property('index', kitIndex)
+        inputs.property('bundledKits', nxKitsBundled.join(','))
         outputs.dir(kitsOut)
         outputs.dir(kitsAssets)
         doLast {
@@ -975,6 +982,7 @@ if (nxGenericHost) {
             def skip = { String rel -> rel.startsWith('mod_ports/') || rel in ['README.md', 'vk_prewarm.bin', 'vk_programs.bin', 'pc_build.tsv'] || rel.split('/').any { it in ['__pycache__', '.DS_Store', 'bin', 'obj'] } || rel.endsWith('.py') }   // tools.zip's excludes, and code: patches.py comes only with the APK's tools.zip (Kits.place keeps it)
             def time = new GregorianCalendar(1980, 1, 1).timeInMillis
             def rows = []
+            def kitFiles = [:]   // PEANUTS fork: title ID -> [file name, sha256], for nxKitsBundled below
             def kitInputs = kitIndex.readLines().findAll { !it.startsWith('#') }.collectEntries { def c = it.split('\t', -1); [(c[0]): c[3]] }   // each game's shader inputs digest, as its index row names it
             def kitGames = 'dm/games/'   // kit format
             nxGames.each { g ->
@@ -1009,6 +1017,7 @@ if (nxGenericHost) {
                 }
                 def zip = bytes.toByteArray(), h = sha(zip), name = "kit-$g-${h.take(12)}.zip"
                 new File(out, name).bytes = zip
+                kitFiles[g] = [name, h]
                 def notes = new File(kitNotes, "${g}.tsv")
                 def version = notes.isFile() ? notes.readLines('UTF-8').find { it.startsWith('version\t') }.split('\t')[1] : '1.0.0'
                 // the default-gate epoch the game was checked at: game.tsv's baseline, which game.py (nxGenericProfiles) checked, 0 without one. From 0.2.0 on the
@@ -1035,6 +1044,15 @@ if (nxGenericHost) {
             project.delete(baked); baked.mkdirs()
             new File(baked, 'manifest.tsv').text = manifest
             new File(baked, 'index.tsv').setText(kitIndex, 'UTF-8')
+            // PEANUTS fork: the kits this APK carries itself (nxKitsBundled), named by SHA-256 as the cache names them (Kits.bakedKit)
+            if (nxKitsBundled) {
+                def bundled = new File(baked, 'bundled'); bundled.mkdirs()
+                nxKitsBundled.each { g ->
+                    def (name, h) = kitFiles[g]
+                    java.nio.file.Files.copy(new File(out, name).toPath(), new File(bundled, "${h}.zip").toPath())
+                    logger.lifecycle("build kits: bundled in the APK: $g $name")
+                }
+            }
             // the SHA-256 of each game's patches.tsv (its patch tables), which a remote tools.zip lacks: a kit file no manifest names must have the app's own (Kits.uncheckedProblem)
             new File(baked, 'patches-sha256.tsv').text = (['# patch tables\tformat 1'] + nxGames.findAll { new File(repo, "games/$it/patches.tsv").isFile() }.collect { g -> "$g\t${sha(new File(repo, "games/$g/patches.tsv").bytes)}" }).join('\n') + '\n'
             def history = new ProcessBuilder(['python3', new File(repo, 'scripts/kits.py').path, 'history', new File(baked, 'history.tsv').path]).redirectErrorStream(true).start()
