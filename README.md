@@ -76,9 +76,17 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 验证：本地 atheris 同款引擎复现两个 finding，修后 nup、shader_split 各跑 180 秒干净，其余四个 harness（nacp、nso、romfs、uepak）各 180 秒也干净。CI 的 3 个 error 是两个 harness 的 `::error` 加 runner 的 exit code 注解。未把 crash 输入加进 `packer/fuzz/corpus/`（连接器推不了二进制文件），回归靠下一次定时 fuzz。
 
+### 改包名与原版共存（0.2.2.16）
+
+问题：本分支版本与原版 Peanut 包名相同（`dev.nxnative.android.peanuts`）、签名不同，安装时提示冲突，必须先删掉原版才能装，反之亦然。
+
+解决：构建时加 `-PnxAppId=duo -PnxLabel="Peanuts Duo"`，包名变为 `dev.nxnative.android.duo`、显示名 **Peanuts Duo**，与原版并排安装、互不冲突。完整构建参数：`-PnxApp=peanuts -PnxAppId=duo -PnxLabel="Peanuts Duo" -PnxVersion=0.2.2.16 -PnxKits=remote -PnxKitsBundled=01004B10157F2000 -PnxPackStage=<stage>`。APK 不捆绑伴随程序。
+
+注意：新包名是全新应用，旧数据不自动迁移。首次打开 Peanuts Duo 要重新导入 keys/固件、重新添加游戏、伴随程序重新 Install 一遍；TF 卡 `Peanut Roms` 里的游戏包是外部文件，不受影响，不用重编译。旧包名数据目录手动拷贝未实测，不保证可用。
+
 ### 基线与版本
 
-本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.15**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
+本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.16**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
 
 ## 原版项目
 

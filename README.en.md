@@ -67,9 +67,17 @@ Fix: `setAttributes(a)` as in `CompanionScreen.edgeToEdge`; plus `FLAG_LAYOUT_NO
 
 Note: the four changes above (`setAttributes`, `FLAG_LAYOUT_NO_LIMITS`, transparent system bars, root consuming insets) landed together on 2026-12-23 and Gabrie confirmed on device that the bar is gone, but which one is decisive has **not been isolated** — none was toggled individually. Do not remove any of them on a guess; isolate-test first.
 
+### Renamed package, coexists with upstream (0.2.2.16)
+
+Problem: this fork shared upstream Peanut's package name (`dev.nxnative.android.peanuts`) with a different signing key, so installing it conflicted with upstream and required uninstalling the other first.
+
+Fix: build with `-PnxAppId=duo -PnxLabel="Peanuts Duo"`, giving package `dev.nxnative.android.duo` and label **Peanuts Duo**, installed side by side with upstream. Full build flags: `-PnxApp=peanuts -PnxAppId=duo -PnxLabel="Peanuts Duo" -PnxVersion=0.2.2.16 -PnxKits=remote -PnxKitsBundled=01004B10157F2000 -PnxPackStage=<stage>`. No companion is bundled in the APK.
+
+Note: a new package name is a fresh app; old data does not migrate automatically. On first launch of Peanuts Duo, re-import keys/firmware, re-add games, and re-Install companions. Game packs on the TF card (`Peanut Roms`) are external files and need no recompiling. Manually copying the old data directory is untested.
+
 ### Base and version
 
-This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.15**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
+This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.16**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
 
 ## Original project
 
