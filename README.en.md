@@ -75,9 +75,17 @@ Fix: build with `-PnxAppId=duo -PnxLabel="Peanuts Duo"`, giving package `dev.nxn
 
 Note: a new package name is a fresh app; old data does not migrate automatically. On first launch of Peanuts Duo, re-import keys/firmware, re-add games, and re-Install companions. Game packs on the TF card (`Peanut Roms`) are external files and need no recompiling. Manually copying the old data directory is untested.
 
+### DQXI crash regressed in 0.2.2.16 (fixed in 0.2.2.17)
+
+Problem: Dragon Quest XI S 1.0.3 crashed at boot on 0.2.2.16 with `NVNPipeline.cpp:21 PSO CommandMemory OOM Event` — the same assertion fixed for 0.2.2.14.
+
+Root cause: not the renamed package, data directory, or shader pack. 0.2.2.15/0.2.2.16 were built from the local Ubuntu `dm/`-layout shared tree, which lacked this repository's BindProgram snapshot slab fix in `engine/gfx/nvn/nvn_record.c` (commit `c4746e4ff`): the snapshot was still inline in the record in game command memory (~280 bytes), overflowing UE4.18's PSO command pool. The fix had landed in the repository but was never synced to the local build tree, and the local-vs-GitHub comparison only spot-checked key files.
+
+Fix: ported the slab fix verbatim into local `dm/gfx/nvn/hle_nvn.c` (same 47 insertions / 3 deletions as `c4746e4ff`), restoring the 24-byte record, and built 0.2.2.17 (same package, label, and build flags as 0.2.2.16; pack stage via the `NX_PACK_STAGE=<stage dir>` environment variable). Lesson: before a local build, verify every host fix in the repository is present in the local tree — do not spot-check.
+
 ### Base and version
 
-This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.16**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
+This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.17**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
 
 ## Original project
 
