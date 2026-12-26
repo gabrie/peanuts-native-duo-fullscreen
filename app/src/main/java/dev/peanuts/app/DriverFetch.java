@@ -18,6 +18,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -61,7 +62,7 @@ final class DriverFetch {
     private static final class Failure extends IOException { Failure(String m) { super(m); } }
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
-        URL u = new URL(url);
+        URL u = URI.create(url).toURL();
         if (!"https".equals(u.getProtocol())) throw new Failure("not an https link: " + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-fetch");

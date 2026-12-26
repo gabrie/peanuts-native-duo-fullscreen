@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
@@ -85,7 +86,7 @@ final class NextendoApi {
     }
 
     private Reply send(String method, String path, String bearer, String form, String json) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(base + path).openConnection();
+        HttpURLConnection h = (HttpURLConnection) URI.create(base + path).toURL().openConnection();
         try {
             h.setConnectTimeout(HTTP_MS);
             h.setReadTimeout(HTTP_MS);
@@ -124,7 +125,7 @@ final class NextendoApi {
     byte[] bytes(String url, int max) throws IOException {
         if (waiting()) throw new Waiting();
         if (!url.startsWith(base + "/")) throw new IOException("not Nextendo's own host");
-        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection h = (HttpURLConnection) URI.create(url).toURL().openConnection();
         try {
             h.setConnectTimeout(HTTP_MS);
             h.setReadTimeout(HTTP_MS);

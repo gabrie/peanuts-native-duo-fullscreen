@@ -102,7 +102,7 @@ final class ReleaseImages {
         String cur = url;
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             if (!UpdateCheck.allowedImageRedirect(hop == 0 ? null : url, cur, source)) throw new IOException("host not allowed");   // a GitHub attachment's own storage
-            HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+            HttpURLConnection c = (HttpURLConnection) URI.create(cur).toURL().openConnection();
             try {
                 c.setRequestProperty("User-Agent", "PeanutsNative-updater");
                 c.setRequestProperty("Accept", "image/*");

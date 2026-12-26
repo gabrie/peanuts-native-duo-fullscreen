@@ -14,6 +14,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -798,7 +799,7 @@ public final class Kits {
 
     /** An https GET on the kits' hosts only; 403 and 429 are GitHub's rate limits */
     private static HttpsURLConnection open(String url, int connectMs, int readMs, boolean fresh) throws IOException {
-        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+        HttpsURLConnection conn = (HttpsURLConnection) URI.create(url).toURL().openConnection();
         conn.setRequestProperty("User-Agent", "PeanutsNative-kits");
         if (fresh) { conn.setRequestProperty("Cache-Control", "no-cache"); conn.setUseCaches(false); }
         conn.setConnectTimeout(connectMs);

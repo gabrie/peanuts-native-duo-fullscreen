@@ -37,6 +37,7 @@ import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -136,7 +137,7 @@ final class Updater {
      * no-cache for the old ones) to revalidate with the origin rather than answer from a stored copy; the releases lists are fetched so, downloads are not.
      */
     private static HttpsURLConnection open(String url, String accept, String label, int connectMs, int readMs, boolean fresh) throws IOException {
-        URL u = new URL(url);
+        URL u = URI.create(url).toURL();
         if (!"https".equals(u.getProtocol())) throw new Failure("not an https link: " + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-updater");

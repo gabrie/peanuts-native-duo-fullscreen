@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -108,7 +109,7 @@ public final class Catalog {
     }
 
     private static String getPage(String url, String[] nextUrlOut) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection c = (HttpURLConnection) URI.create(url).toURL().openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setConnectTimeout(15000); c.setReadTimeout(30000);
@@ -147,7 +148,7 @@ public final class Catalog {
     public static int compareVersions(String a, String b) { return CompanionFile.compareVersions(a, b); }
 
     public static String get(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection c = (HttpURLConnection) URI.create(url).toURL().openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setConnectTimeout(15000); c.setReadTimeout(30000);

@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.Map;
@@ -70,7 +71,7 @@ public final class AmiiboPictures {
             HttpURLConnection h = null;
             int code = -1;
             try {
-                h = (HttpURLConnection) new URL(String.format(URL, id.substring(0, 8), id.substring(8))).openConnection();
+                h = (HttpURLConnection) URI.create(String.format(URL, id.substring(0, 8), id.substring(8))).toURL().openConnection();
                 h.setConnectTimeout(8000); h.setReadTimeout(15000);
                 code = h.getResponseCode();
                 if (code == 404) { Files.write(missing.toPath(), new byte[0]); return null; }

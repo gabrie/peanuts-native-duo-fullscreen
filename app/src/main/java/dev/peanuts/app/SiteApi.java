@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -58,7 +59,7 @@ final class SiteApi {
     }
 
     private Sent send(String method, String path, String token, Signer signer, byte[] body, String type, Map<String, String> headers) throws IOException {
-        URL url = new URL(base + path);
+        URL url = URI.create(base + path).toURL();
         HttpURLConnection h = (HttpURLConnection) url.openConnection();
         try {
             h.setConnectTimeout(HTTP_MS);

@@ -102,6 +102,25 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.18**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
 
+## Supported games
+
+支持游戏的完整列表见 [supported-games.md](peanuts-docs/players/supported-games.md)。
+
+## 存档同步注意
+
+用同步工具同步存档文件夹时，排除这些临时文件：`*.lock`、`*.work`、`*.new`、`*.pend1`、`.*.copying`。
+
+## 致谢与许可
+
+贡献者名单见 [CONTRIBUTORS.md](peanuts-docs/project/CONTRIBUTORS.md)，功能表见 [CONTRIBUTORS.md#features](peanuts-docs/project/CONTRIBUTORS.md#features)。The project is licensed GPL-3.0-or-later.
+
+### peanuts workflow Tests 失败修复（2026-12-26）
+
+问题：main 的 peanuts workflow 自 2026-12-23 起连续失败，挂在 Tests (tests) 步骤，与 0.2.3 合并无关。本地按 CI 同款复现（Python 3.14、PN_TABLES_REQUIRED=1、243 个 tests/test_*.py），10 个失败，两个根因：
+
+1. 本分支 README 精简成中文分支说明后，缺了原版测试要求 README 必须带的内容：Supported games 标题与支持游戏表链接、贡献者页链接、许可句、存档同步排除的临时文件名。解决：中英 README 补上这几段（见上），不恢复原版全文。
+2. CI runner 的 JDK 21 把 `new URL(String)` 弃用警告在测试的 `-Werror` 下变错误，6 个 JVM 测试编译不过。解决：app 代码 15 处 `new URL(x)` 改 `URI.create(x).toURL()`。
+
 ## 原版项目
 
 其余一切——完整功能表、支持游戏表、安装、设置、伴随程序系统、常见问题、致谢与许可——都是原版的。原版 README 在这里：

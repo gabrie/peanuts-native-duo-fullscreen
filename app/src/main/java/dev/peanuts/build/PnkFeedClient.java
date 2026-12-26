@@ -1089,7 +1089,7 @@ public final class PnkFeedClient {
     private static HttpURLConnection openHttpsConnection(String urlStr) throws IOException {
         String current = requireHttpsUrl(urlStr);
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
-            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) URI.create(current).toURL().openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);

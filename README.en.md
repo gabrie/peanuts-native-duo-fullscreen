@@ -93,6 +93,25 @@ Fix: ported both pieces into main (`app/build.gradle` +18 lines, `Kits.java` +30
 
 This fork is based on upstream's dev line (0.2.2.12 dev base) rather than the last upstream release, and its current build is **0.2.2.18**. No companion is bundled in the APK, as upstream: companions are installed separately as `.dsmod.zip` files.
 
+## Supported games
+
+The full list of supported games is in [supported-games.md](peanuts-docs/players/supported-games.md).
+
+## Save syncing note
+
+When syncing the saves folder with a sync tool, leave out these temporary files: `*.lock`, `*.work`, `*.new`, `*.pend1`, `.*.copying`.
+
+## Credits and license
+
+Contributors are listed in [CONTRIBUTORS.md](peanuts-docs/project/CONTRIBUTORS.md), with the features table at [CONTRIBUTORS.md#features](peanuts-docs/project/CONTRIBUTORS.md#features). The project is licensed GPL-3.0-or-later.
+
+### peanuts workflow Tests failure fix (2026-12-26)
+
+Problem: the peanuts workflow on main failed continuously from 2026-12-23, at the Tests (tests) step, unrelated to the 0.2.3 merge. Reproduced locally the CI way (Python 3.14, PN_TABLES_REQUIRED=1, 243 tests/test_*.py files): 10 failures, two root causes:
+
+1. This fork trimmed the README to the fork notes and dropped content upstream tests require the README to carry: the Supported games heading and table link, the contributors page links, the license sentence, and the temporary filenames a save sync leaves out. Fix: both READMEs carry those sections again (above), without restoring the full upstream text.
+2. The CI runner JDK 21 turns the `new URL(String)` deprecation warning into an error under the tests `-Werror`, so 6 JVM tests did not compile. Fix: 15 app call sites changed from `new URL(x)` to `URI.create(x).toURL()`.
+
 ## Original project
 
 Everything else — the full feature list, supported games table, setup, settings, companion system, FAQ, credits and license — is upstream's. Read the original README here:

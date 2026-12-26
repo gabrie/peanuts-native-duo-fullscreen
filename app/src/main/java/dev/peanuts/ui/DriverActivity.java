@@ -34,6 +34,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -559,7 +560,7 @@ public final class DriverActivity extends Activity {
     }
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
-        URL u = new URL(url);
+        URL u = URI.create(url).toURL();
         if (!"https".equals(u.getProtocol())) throw new IOException("not an https address");
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-page");

@@ -3,6 +3,7 @@ package dev.peanuts.update;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 
 /** ApkDownload's Web over HttpURLConnection: https only, redirects left to ApkDownload (each host checked there). No Android classes (UpdateJvmTest) */
@@ -13,7 +14,7 @@ class HttpWeb implements ApkDownload.Web {
     HttpWeb(String scheme) { this.scheme = scheme; }
 
     @Override public ApkDownload.Answer get(String url, long from, String etag) throws IOException {
-        URL u = new URL(url);
+        URL u = URI.create(url).toURL();
         if (!scheme.equals(u.getProtocol())) throw new Problem(Problem.Why.HOST, u.getProtocol());
         HttpURLConnection h = (HttpURLConnection) u.openConnection();
         h.setRequestProperty("User-Agent", "PeanutsNative-updater");
