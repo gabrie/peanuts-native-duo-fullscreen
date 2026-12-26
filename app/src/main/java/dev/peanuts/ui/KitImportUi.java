@@ -39,6 +39,22 @@ public final class KitImportUi {
     /** Opens the file picker for a kit of one game (null: of any): Import a file's own way (KitFile) */
     public static void pickPnk(Activity a, String expectedTitleId, Runnable afterInstalled) { KitFile.pick(a, false, expectedTitleId, afterInstalled); }
 
+    /** Opens the file picker for a companion .dsmod.zip of one game (Install from file on the game's Companion section) */
+    public static void pickCompanion(Activity a, String expectedTitleId, Runnable afterInstalled) { KitFile.pick(a, true, expectedTitleId, afterInstalled); }
+
+    /** Removes one game's installed companion, asking first (Remove on the game's Companion section; upstream 0.2.3 left removal only on Settings, Companions) */
+    public static void removeCompanion(Activity a, String titleId, String name, Runnable afterRemoved) {
+        Context c = a.getApplicationContext();
+        new Thread(() -> {
+            KitShelf.Item i = KitShelf.companionOf(c, null, titleId.toUpperCase(Locale.ROOT), name, KitShelf.titleOf(c, titleId));
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                if (i.removable()) KitAsk.remove(a, i, afterRemoved);
+                else Toasts.makeText(a, "No companion installed for this game.", Toast.LENGTH_LONG).show();
+            });
+        }, "companion-remove").start();
+    }
+
     private static void end() { Runnable r = ended; ended = null; if (r != null) r.run(); }
 
     /** LibrarySettings.result: true when the request was this picker's */

@@ -82,10 +82,19 @@ public final class CompanionSection {
         box.setOrientation(LinearLayout.VERTICAL);
         SectionUi ui = new SectionUi(a);
         box.addView(ui.section("Companion"), SectionUi.lp(0, 12));
-        dev.peanuts.ui.KitRows.companion(a, box, titleId, name);
+        dev.peanuts.ui.KitRows rows = dev.peanuts.ui.KitRows.companion(a, box, titleId, name);
+        // Install from file: a .dsmod.zip on this device, no internet needed (upstream 0.2.3 dropped this row from the game page; restored for Peanuts Duo)
+        box.addView(ui.setting("📦", "Install from file", "A .dsmod.zip on this device. No internet needed.", v -> dev.peanuts.ui.KitImportUi.pickCompanion(a, titleId, rows::reload)), SectionUi.lp(0, 0));
+        // Remove: delete this game's companion (upstream 0.2.3 left removal only on Settings, Companions; restored for Peanuts Duo, shown when one is installed)
+        View[] removeRow = new View[1];
+        removeRow[0] = ui.setting("🗑️", "Remove companion", "Delete this game's companion from this device.", v ->
+                dev.peanuts.ui.KitImportUi.removeCompanion(a, titleId, name, () -> { removeRow[0].setVisibility(View.GONE); rows.reload(); }));
+        removeRow[0].setVisibility(View.GONE);
+        box.addView(removeRow[0], SectionUi.lp(0, 0));
         Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             String pkg = packageFor(companionRoot, titleId);
+            if (pkg != null) main.post(() -> removeRow[0].setVisibility(View.VISIBLE));
             // a pack built before the app kept the game's original code, which the last start could not add: the companion works with less, and only this row says so
             String[] notice = pkg == null ? null : dev.peanuts.pack.PackUpgrade.notice(a, titleId, new File(companionRoot, pkg));
             if (notice != null) main.post(() -> box.addView(ui.setting("⚠️", notice[0], notice[1], null), SectionUi.lp(0, 0)));

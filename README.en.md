@@ -120,6 +120,12 @@ Root cause: since 2026-12-02 GitHub blocks the pull_request_target event by defa
 
 Fix (repository settings, not code): in Settings -> Actions -> Policies, create an Active event policy targeting these two workflow files and allowing pull_request_target (list every other event the files use too; policies are allowlists, a missing event gets blocked). Not fixed in code because switching to pull_request makes the token read-only for fork PRs, breaking labeling/commenting/closing, and diverges from upstream into merge conflicts; upstream is hit the same way. Until the policy exists, these two red checks can be ignored; they do not affect merging or builds.
 
+### Game-page companion local install and remove restored (0.2.3.2 / 0.2.3.3)
+
+Problem: upstream 0.2.3 dropped the "Install from file" row from each game page's Companion section, leaving only online companion downloads there; removing the current game's companion also left the game page, remaining only in the delete mode behind the trash icon on Settings > App > Companions. A local `.dsmod.zip` (such as a Chinese-localized adapted package) could not be installed or removed from the game page.
+
+Fix: keeping upstream's online download and the Settings entries, restore two rows in the game page's Companion section -- "Install from file" uses the existing KitFile picker, limited to this game, to install a `.dsmod.zip` (0.2.3.2, entry confirmed by Gabrie on device); "Remove companion" shows only when one is installed, asks with the original confirmation, deletes this game's companion, then hides itself and refreshes the companion row (0.2.3.3). Three files changed: `CompanionSection.java` adds the two rows, `KitImportUi.java` adds `pickCompanion()` / `removeCompanion()`, and `KitRows.java` returns the instance from `companion()` with a `reload()` for refreshing after install/remove.
+
 ## Original project
 
 Everything else — the full feature list, supported games table, setup, settings, companion system, FAQ, credits and license — is upstream's. Read the original README here:

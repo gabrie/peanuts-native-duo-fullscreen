@@ -46,7 +46,10 @@ public final class KitRows {
     }
 
     /** The companion alone, for the game's settings (dev.peanuts.settings.CompanionSection) */
-    public static void companion(Activity a, LinearLayout list, String titleId, String name) { new KitRows(a, list, titleId, name, false, null); }
+    public static KitRows companion(Activity a, LinearLayout list, String titleId, String name) { return new KitRows(a, list, titleId, name, false, null); }
+
+    /** Reads the companion's state again (after Install from file or Remove beside it) */
+    public void reload() { load(); }
 
     View kit() { return kit; }
     View companion() { return companion; }

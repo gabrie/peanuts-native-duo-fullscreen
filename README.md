@@ -129,6 +129,12 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 解法（仓库设置层，代码层改不了）：仓库 Settings → Actions → Policies 建一条 Active 的 event policy，target 这两个 workflow 文件，allow pull_request_target（连同文件用的其他事件一起列，policy 是 allowlist，漏列会拦别的事件）。不改代码的原因：改成 pull_request 会让 fork PR 的 token 变只读，打标签/评论/关 PR 全部失效，且与上游分叉、下次合并冲突；上游同样中招，等上游或仓库 policy 解决。在 policy 建好前，这两个红叉可以忽略，不影响合并与出包。
 
+### 游戏页 companion 本地安装与删除恢复（0.2.3.2 / 0.2.3.3）
+
+问题：上游 0.2.3 把每个游戏页 Companion 区的「Install from file」行拿掉了，游戏页只剩在线下载 companion；删除当前游戏 companion 的入口也从游戏页拿掉，只剩设置 › App › Companions 页右上角垃圾桶的删除模式。本地 `.dsmod.zip`（如汉化适配包）没法在游戏页直接装、删。
+
+解决：保留上游在线下载和设置页入口，在游戏页 Companion 区恢复两行——「Install from file」走现有 KitFile 文件选择、限本游戏安装 `.dsmod.zip`（0.2.3.2，Gabrie 实机确认入口在）；「Remove companion」装了才显示，点开走原确认框删当前游戏 companion，删完行自动隐藏、companion 行刷新（0.2.3.3）。改动三文件：`CompanionSection.java` 加两行、`KitImportUi.java` 加 `pickCompanion()` / `removeCompanion()`、`KitRows.java` 的 `companion()` 返回实例并加 `reload()` 供装/删后刷新。
+
 ## 原版项目
 
 其余一切——完整功能表、支持游戏表、安装、设置、伴随程序系统、常见问题、致谢与许可——都是原版的。原版 README 在这里：
