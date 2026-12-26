@@ -87,7 +87,7 @@
 #   Environment DM_SPLIT_WORKER=<command> (the phone's split, PackService): the pool's workers (J > 1) are processes of that command, which runs Python as `python3 -c` does, fed over pipes
 #   (split_pool.py; the phone's Python has no python executable and no _multiprocessing: engine/peanuts/pack_worker's nxpack_worker through /system/bin/linker64); unset, concurrent.futures' process pool
 # Pair table: (vertex key, pixel key) of every BNSH variation (every Unity program); dmsh_build uses it to give vertex shaders the outputs their pixel shaders read but they do not write (see dmsh_build.py vs_pad)
-import base64, collections, concurrent.futures as cf, functools, glob, hashlib, io, json, os, pickle, posixpath, re, struct, subprocess, sys, time, zlib   # PEANUTS(upstream-candidate): posixpath for pak paths on Windows
+import base64, collections, concurrent.futures as cf, contextlib, functools, glob, hashlib, io, json, os, pickle, posixpath, re, struct, subprocess, sys, time, zlib   # PEANUTS(upstream-candidate): posixpath for pak paths on Windows
 sys.path.insert(0, os.path.dirname(__file__))
 from typing import NoReturn, cast   # PEANUTS(upstream-candidate): profile_files validates the targeted main build IDs
 from romfs import os, open, is_image
@@ -3055,10 +3055,19 @@ def oodle_said():   # what the host wrote so far
     _OODLE[1].seek(0)
     return _OODLE[1].read().decode(errors='replace')
 
+def empty_block(comp):
+    """For a compressed block the decoder refused: why, when the block is empty in the file, else ''. A stream that starts with 16 zeros is none of these formats' (the
+    game's Oodle: "first byte is zero"), so the file has a hole there: it was copied or written in part. The words after the file's name are damaged()'s, which the
+    app's card looks for (PrepareText.DAMAGED; GitHub #2706: 390 packages of one container were called a format the app cannot unpack)"""
+    z = len(comp) - len(bytes(comp).lstrip(b'\0'))
+    if z < min(16, len(comp)) or not comp: return ''
+    return f'the game file is damaged: a compressed block of {len(comp)} bytes has no data (' + ('all of it' if z == len(comp) else f'its first {z} bytes') + ' zeros)'
+
 def oodle_red(comp, n) -> NoReturn:
     import ooz_split
     said = oodle_said()[-3000:]
     oodle_close()   # PEANUTS(upstream-candidate): restart a dead worker (e.g. unoodle guard page) so later files in the same job are not poisoned
+    if why := empty_block(comp): red(why)
     who = f'the ooz worker ({ooz_split.name()}; not the game\'s own decoder)' if _OODLE_OOZ else 'the game\'s own decoder (run by the app\'s host)'   # PEANUTS: the message names the decoder that failed; the host runs on a phone as on a Mac
     red(f'{who} failed on a {len(comp)} → {n} byte stream; ---- host output ----\n' + said)   # PEANUTS: who
 
@@ -3100,9 +3109,11 @@ def trinity_shaders(path, rel, packs, out):
                     if data is None:
                         if gone: oodle_red(d[st:st + sz], n)
                         import hashlib
+                        empty = empty_block(d[st:st + sz])
                         said = [l for l in oodle_said().splitlines() if 'OODLE ERROR' in l or 'DM_OODLE_SERVE: request' in l][-2:]
                         why = (f'{label}: the game\'s own decoder (run by the app\'s host) failed on a {sz} → {n} byte stream at {st:#x} of the file (sha256 {hashlib.sha256(d[st:st + sz]).hexdigest()[:16]})'
                                + ''.join('; ' + l.strip() for l in said))
+                        if empty: why = f'{label}: {empty}, at {st:#x} of the file'
                         first = first or why; lost += 1
                         if lost <= 8: print(f'[RED] {why} (its shaders are left out)', flush=True)
                         continue
@@ -3559,6 +3570,22 @@ def hcps_shaders(d, base, label):
     return out
 
 # PEANUTS end
+
+
+def hcps_slct_spans(d):
+    """SLCT byte ranges owned by HCPS containers in d, so scan_blob's standalone SLCT scan and bigant_shaders leave them alone."""
+    if b'HCPS' not in d: return ()
+    spans = []
+    for m in re.finditer(b'HCPS', d):
+        base = m.start()
+        if base + 72 > len(d) or struct.unpack_from('<I', d, base + 4)[0] not in (1000, 1010): continue
+        table, count = struct.unpack_from('<2I', d, base + 8)
+        so, sn, ko, kn, co, cn = struct.unpack_from('<6I', d, base + 24)
+        if not count or base + table + count * 8 > len(d): continue
+        if any(base + o + n > len(d) for o, n in ((so, sn), (ko, kn), (co, cn))): continue
+        s0 = struct.unpack_from('<I', d, base + table)[0]
+        if s0 + 72 <= sn and d[base + so + s0:base + so + s0 + 4] == b'SLCT': spans.append((base + so, base + so + sn))
+    return spans
 
 
 def slct_shaders(d, base, label):
@@ -4019,7 +4046,10 @@ def scan_blob(d, label, out, depth=0, left=None):
         if left is None: left = [NEST * max(len(d), sum(len(p) for _, p in parts))] * 2
         for nm, p in parts: scan_blob(p, f'{label}/{nm}', out, depth + 1, left)
         return
-    for m in re.finditer(b'SLCT\x03\x10\0\0', d): out.extend(slct_shaders(d, m.start(), label))
+    if b'SLCT\x03\x10\0\0' in d:
+        hcps_spans = hcps_slct_spans(d)
+        for m in re.finditer(b'SLCT\x03\x10\0\0', d):
+            if not any(a <= m.start() < b for a, b in hcps_spans): out.extend(slct_shaders(d, m.start(), label))
     stored = len(d)   # what the member takes up in its archive
     if d[:4] == b'Yaz0':
         if left is not None:   # charged by its header before it is decoded
@@ -4066,7 +4096,8 @@ def scan_blob(d, label, out, depth=0, left=None):
     # Never in main, which has its own readers after this one (raw_shaders, glslc_shaders): in Xenoblade Chronicles: Definitive Edition's main it paired one more control section
     # beside the six of its SLCT, the split's table then differed from the profile's and every phone build stopped (#1381)
     # Never an Unreal pak: its shaders are read from the pak itself (uepak.py), and in Biomutant's update pak this reader paired one of 4,355 control sections and the split stopped
-    if len(out) == had and not label.startswith('main') and not ue_pak_footer(d) and CTL_MAGIC in d and b'BNSH\0\0\0\0' not in d and b'\x91\x68\x86\x19' not in d: out.extend(bigant_shaders(d, label))
+    # Never a blob carrying HCPS containers (#2644): in Xenoblade DE's oj050007.wimdo it paired 1 of 56 HCPS control sections
+    if len(out) == had and not label.startswith('main') and not ue_pak_footer(d) and CTL_MAGIC in d and b'BNSH\0\0\0\0' not in d and b'\x91\x68\x86\x19' not in d and not hcps_slct_spans(d): out.extend(bigant_shaders(d, label))
 
 def group(label):
     """source group (second half of the package file name)"""
@@ -4920,7 +4951,7 @@ class ScanCache:
             with open(dg) as f: old = f.read().strip()
         if old != digest:
             for f in os.listdir(d): _remove(os.path.join(d, f))
-            self._write('digest', digest.encode())
+            with self._write('digest') as f: f.write(digest.encode())
             return
         for f in sorted(os.listdir(d)):
             stem, ext = os.path.splitext(f)
@@ -4944,11 +4975,17 @@ class ScanCache:
         print(f'[RED] the split cannot keep its results in {self.d} ({e}): it goes on, but a stop will start it over', flush=True)
         self.d, self.new = None, {}
 
-    def _write(self, name, data):
+    @contextlib.contextmanager
+    def _write(self, name):
         tmp = os.path.join(self.d, name + '.tmp')
-        with open(tmp, 'wb') as f:
-            f.write(data); f.flush(); os.fsync(f.fileno())
-        os.replace(tmp, os.path.join(self.d, name))
+        try:
+            with open(tmp, 'w+b') as f:
+                yield f
+                f.flush(); os.fsync(f.fileno())
+            os.replace(tmp, os.path.join(self.d, name))
+        except BaseException:
+            with contextlib.suppress(OSError): os.unlink(tmp)
+            raise
 
     def add(self, first, results):   # the results of jobs first, first + 1, ...
         if not self.d: return
@@ -4957,13 +4994,16 @@ class ScanCache:
 
     def flush(self):
         if self.d and self.new:
-            data = pickle.dumps(self.new, pickle.HIGHEST_PROTOCOL)
-            if not self.checked:   # the first write: a result type the allow-list refuses would make every kept file useless on reading; say which, keep nothing
-                try: ResultUnpickler(__import__('io').BytesIO(data)).load()
-                except Refused as e: self._off(f'{e}: ResultUnpickler.ALLOWED must take it'); return
-                self.checked = True
             name = f'{self.seq}.pkl'
-            try: self._write(name, data)
+            try:
+                # A batch can be hundreds of MiB. Write it straight to the temporary file and check the first one there, before publishing it.
+                with self._write(name) as f:
+                    pickle.dump(self.new, f, pickle.HIGHEST_PROTOCOL)
+                    if not self.checked:
+                        f.seek(0)
+                        ResultUnpickler(f).load()
+                self.checked = True
+            except Refused as e: self._off(f'{e}: ResultUnpickler.ALLOWED must take it'); return
             except OSError as e: self._off(e); return
             full = os.path.join(self.d, name)
             for k in self.new: self.have[k] = None; self.on_disk[k] = full

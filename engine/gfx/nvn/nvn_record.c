@@ -128,54 +128,26 @@ NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, 
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) {
     *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
 // The record binds a copy of the program and its keys (nvn_progsnap.h): the game may finalize the program and reuse its memory before the replay reads the record.
-// The copy lives in a deduplicated host slab, not in the record: a record in the game's command memory must stay the size NVN's own command is (24 bytes with the
-// header), because games size fixed command-memory pools by it. With the whole snapshot inline (~280 bytes) Unreal Engine 4.18's PSO command pool ran out while
-// recording pipeline binds and the game asserted "PSO CommandMemory OOM Event" (Dragon Quest XI S at boot, NVNPipeline.cpp). Snapshots are never freed (a record
-// or a queue binding may name one at any later submit); deduplication by content keeps the slab at one entry per distinct program the game binds.
-static pthread_mutex_t g_psnap_mu = PTHREAD_MUTEX_INITIALIZER;
-static prog_snap_t **g_psnap_tab; static size_t g_psnap_cap, g_psnap_n;
-static prog_snap_t *g_psnap_chunk; static size_t g_psnap_chunk_left;
-static uint64_t psnap_hash(const prog_snap_t *s) {
-    const uint64_t *w = (const uint64_t *)s; uint64_t h = 1469598103934665603ull;
-    for (size_t i = 0; i < sizeof *s / 8; i++) { h ^= w[i]; h *= 1099511628211ull; }
-    return h;
-}
-static const prog_t *psnap_intern(const prog_snap_t *want) {
-    pthread_mutex_lock(&g_psnap_mu);
-    if (!g_psnap_cap || (g_psnap_n + 1) * 10 > g_psnap_cap * 7) {
-        size_t ncap = g_psnap_cap ? g_psnap_cap * 2 : 16384;
-        prog_snap_t **nt = calloc(ncap, sizeof *nt);
-        if (nt) {
-            for (size_t i = 0; i < g_psnap_cap; i++) if (g_psnap_tab[i]) {
-                size_t j = psnap_hash(g_psnap_tab[i]) & (ncap - 1);
-                while (nt[j]) j = (j + 1) & (ncap - 1);
-                nt[j] = g_psnap_tab[i];
-            }
-            free(g_psnap_tab); g_psnap_tab = nt; g_psnap_cap = ncap;
-        }
+// The copy is the host's, one per program serial (ps_bind), and the record is 16 bytes: a copy inside the record took the game's command memory, and DRAGON QUEST XI S's
+// pipeline command buffer, a fixed block whose memory callback asserts, ran out ("PSO CommandMemory OOM Event")
+static pthread_mutex_t g_ps_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_ps; static prog_snap_chunk *g_ps_chunks; static unsigned g_ps_n;
+static const prog_t *ps_bind(const prog_t *g) {
+    if (!g || g->magic != PROG_MAGIC) return g;
+    uint8_t key[6][8]; uint8_t ok = pk_copy(g, key); const uint8_t (*kp)[8] = ok ? (const uint8_t (*)[8])key : NULL;
+    pthread_mutex_lock(&g_ps_mu);
+    if (!g_ps) g_ps = plat_ptrmap_create();
+    prog_snap_t *s = (prog_snap_t *)plat_ptrmap_get(g_ps, nvn_pk_id(g->serial)); unsigned n = 0;
+    if (!s || !nvn_prog_snap_same(s, g, kp, ok)) {
+        if ((s = nvn_prog_snap_new(&g_ps_chunks))) { nvn_prog_snap(s, g, kp, ok); plat_ptrmap_set(g_ps, nvn_pk_id(g->serial), s); n = ++g_ps_n; }
     }
-    const prog_t *out = NULL;
-    if (g_psnap_tab) {
-        size_t j = psnap_hash(want) & (g_psnap_cap - 1);
-        while (g_psnap_tab[j] && memcmp(g_psnap_tab[j], want, sizeof *want)) j = (j + 1) & (g_psnap_cap - 1);
-        if (!g_psnap_tab[j]) {
-            if (!g_psnap_chunk_left) { g_psnap_chunk = malloc(1024 * sizeof *g_psnap_chunk); g_psnap_chunk_left = g_psnap_chunk ? 1024 : 0; }
-            if (g_psnap_chunk_left) {
-                prog_snap_t *slot = &g_psnap_chunk[--g_psnap_chunk_left];
-                *slot = *want; g_psnap_tab[j] = slot; g_psnap_n++;
-            }
-        }
-        if (g_psnap_tab[j]) out = &g_psnap_tab[j]->p;
-    }
-    pthread_mutex_unlock(&g_psnap_mu);
-    return out;
+    pthread_mutex_unlock(&g_ps_mu);
+    if (n && (n & (n - 1)) == 0 && n >= 4096) LOG("[nvn] program copies for BindProgram records: %u so far (%.1f MiB)", n, n * sizeof(prog_snap_t) / 1048576.0);
+    return s ? &s->p : g;
 }
 NVN(nvnCommandBufferBindProgram, void, NVNcommandBuffer *c, const NVNprogram *p, int stages) {
     p_bind_program *r = REC(c, OP_BIND_PROGRAM, p_bind_program);
-    const prog_t *g = (const prog_t *)p; uint8_t key[6][8]; uint8_t ok = g && g->magic == PROG_MAGIC ? pk_copy(g, key) : 0;
-    prog_snap_t snap; const prog_t *bound = nvn_prog_snap(&snap, g, ok ? (const uint8_t (*)[8])key : NULL, ok);
-    r->prog = bound == &snap.p ? psnap_intern(&snap) : bound; r->stages = stages;
-    if (!r->prog) r->prog = g;   // slab allocation failed: record the object itself, as before snapshots existed
+    const prog_t *g = (const prog_t *)p;
+    r->prog = ps_bind(g); r->stages = stages;
     if (g && r->prog == g) { static int red;
         if (red++ < 4) LOG("[RED] BindProgram of an object that is no initialized program (magic %08x): recorded as is; the replay skips its draws while it is not one", g->magic); }
 }

@@ -81,6 +81,7 @@ body:
       label: "Game and version"
       description: "Every game with every update this app version plays: pick the one you built (another update means Build anyway), as its card shows it. Not listed? Pick one of the last two lines and write it below."
       options:
+        - "Not chosen yet: pick your game"
         - "13 Sentinels: Aegis Rim 1.10 (01003FC01670C000)"
         - "Advance Wars 1+2: Re-Boot Camp 1.0.0 (0100300012F2A000)"
         - "AI: THE SOMNIUM FILES - nirvanA Initiative 1.0.2 (0100713016CCC000)"
@@ -387,11 +388,10 @@ body:
       label: "Peanuts Native version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "0.2.2.1 (the newest)"
+        - "0.2.3 (the newest)"
         - "0.2.2"
         - "0.2.1"
-        - "0.2.0"
-        - "0.1.x or older"
+        - "0.2.0 or older"
         - "A test or development build (say which in \"Anything else\")"
     validations:
       required: true
