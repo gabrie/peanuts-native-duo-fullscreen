@@ -19,6 +19,9 @@ public enum PadKind {
 
     static final int MICROSOFT = 0x045e, SONY = 0x054c, NINTENDO = 0x057e, VALVE = 0x28de, EIGHTBITDO = 0x2dc8, HORI = 0x0f0d, POWERA = 0x20d6, AYN = 0x2020;
 
+    /** Retroid's own controls (the Duo Lite Plus's "Retroid Pocket Controller"): a USB device that says it is external, like AYN's, so the name tells it apart */
+    public static boolean retroidOwn(String name) { return name != null && name.trim().toLowerCase(Locale.ROOT).startsWith("retroid"); }
+
     /**
      * Whether a device with AYN's vendor ID is AYN's own controls ("Odin Controller"). On the AYN Thor AYN's key mapping service (com.odin.mapping) takes
      * every controller that connects, hides it, and sends its input on through a device of its own with AYN's vendor and product ID (2020:0111) and the
@@ -27,7 +30,7 @@ public enum PadKind {
     public static boolean aynOwn(String name) { return name != null && name.trim().toLowerCase(Locale.ROOT).startsWith("odin"); }
 
     public static PadKind of(int vendor, int product, String name, boolean external) {
-        if (!external || vendor == AYN && aynOwn(name)) return HANDHELD;
+        if (!external || vendor == AYN && aynOwn(name) || retroidOwn(name)) return HANDHELD;
         switch (vendor) {
             case MICROSOFT:
                 if (in(product, 0x028e, 0x028f, 0x0291, 0x0719)) return XBOX_360;

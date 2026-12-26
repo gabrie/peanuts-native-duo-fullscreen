@@ -455,7 +455,7 @@ class _Zstd(io.RawIOBase):
             try:
                 if self.stream.tell() < self.pos: self.stream.seek(self.pos)
                 data = self.stream.read(want)
-            except zstd().ZstdError as e: raise Error(f'{self.path}: zstd extent at {self.start:#x}: {e}') from None   # a damaged frame, as _load says it
+            except (zstd().ZstdError, EOFError) as e: raise Error(f'{self.path}: zstd extent at {self.start:#x}: {e}') from None   # a damaged or truncated frame (ZstdFile raises EOFError), as _load says it
             if len(data) < want: raise self._bad(self.pos + len(data))
         buffer[:len(data)] = data; self.pos += len(data)
         return len(data)
