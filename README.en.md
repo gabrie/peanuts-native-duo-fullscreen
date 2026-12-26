@@ -112,6 +112,14 @@ Problem: the peanuts workflow on main failed continuously from 2026-12-23, at th
 1. This fork trimmed the README to the fork notes and dropped content upstream tests require the README to carry: the Supported games heading and table link, the contributors page links, the license sentence, and the temporary filenames a save sync leaves out. Fix: both READMEs carry those sections again (above), without restoring the full upstream text.
 2. The CI runner JDK 21 turns the `new URL(String)` deprecation warning into an error under the tests `-Werror`, so 6 JVM tests did not compile. Fix: 15 app call sites changed from `new URL(x)` to `URI.create(x).toURL()`.
 
+### game-lane / protected-files startup_failure (diagnosed 2026-12-26, not a code problem)
+
+Problem: on PR #2 (merge-upstream-023) the game-lane and protected-files workflows failed with startup_failure and zero jobs, while the same files' pull_request runs were fine (protected-files success; game-lane's Game rules skipped because the base is not dev). Both workflow files are byte-identical to upstream igawa6, and upstream's pull_request_target runs of the same two workflows fail the same way.
+
+Root cause: since 2026-12-02 GitHub blocks the pull_request_target event by default in public repositories (workflow execution protections); a blocked run ends before starting, conclusion startup_failure, zero jobs. These two workflows use pull_request_target precisely to get a write token to label, comment on and close pull requests, so they are hit; nothing to do with this fork's code or the 0.2.3 merge.
+
+Fix (repository settings, not code): in Settings -> Actions -> Policies, create an Active event policy targeting these two workflow files and allowing pull_request_target (list every other event the files use too; policies are allowlists, a missing event gets blocked). Not fixed in code because switching to pull_request makes the token read-only for fork PRs, breaking labeling/commenting/closing, and diverges from upstream into merge conflicts; upstream is hit the same way. Until the policy exists, these two red checks can be ignored; they do not affect merging or builds.
+
 ## Original project
 
 Everything else — the full feature list, supported games table, setup, settings, companion system, FAQ, credits and license — is upstream's. Read the original README here:

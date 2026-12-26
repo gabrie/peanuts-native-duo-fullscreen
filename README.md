@@ -121,6 +121,14 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 1. 本分支 README 精简成中文分支说明后，缺了原版测试要求 README 必须带的内容：Supported games 标题与支持游戏表链接、贡献者页链接、许可句、存档同步排除的临时文件名。解决：中英 README 补上这几段（见上），不恢复原版全文。
 2. CI runner 的 JDK 21 把 `new URL(String)` 弃用警告在测试的 `-Werror` 下变错误，6 个 JVM 测试编译不过。解决：app 代码 15 处 `new URL(x)` 改 `URI.create(x).toURL()`。
 
+### game-lane / protected-files startup_failure（2026-12-26 查清，非代码问题）
+
+问题：PR #2（merge-upstream-023）上 game-lane 与 protected-files 两个 workflow 以 startup_failure 失败，零 job；同一文件 pull_request 事件的 run 正常（protected-files success、game-lane 的 Game rules 因 base 不是 dev 而 skipped）。两个 workflow 文件与上游 igawa6 逐字一致，上游同两个 workflow 的 pull_request_target run 同样 startup_failure。
+
+根因：GitHub 自 2026-12-02 起在公开仓库默认拦截 pull_request_target 事件（workflow execution protections），被拦的 run 在启动前终止，结论 startup_failure、零 job。这两个 workflow 正是靠 pull_request_target 拿写 token 给 PR 打标签、评论、关受保护文件的 PR，所以中招；与本分支代码、0.2.3 合并都无关。
+
+解法（仓库设置层，代码层改不了）：仓库 Settings → Actions → Policies 建一条 Active 的 event policy，target 这两个 workflow 文件，allow pull_request_target（连同文件用的其他事件一起列，policy 是 allowlist，漏列会拦别的事件）。不改代码的原因：改成 pull_request 会让 fork PR 的 token 变只读，打标签/评论/关 PR 全部失效，且与上游分叉、下次合并冲突；上游同样中招，等上游或仓库 policy 解决。在 policy 建好前，这两个红叉可以忽略，不影响合并与出包。
+
 ## 原版项目
 
 其余一切——完整功能表、支持游戏表、安装、设置、伴随程序系统、常见问题、致谢与许可——都是原版的。原版 README 在这里：
