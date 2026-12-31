@@ -3,7 +3,7 @@
 <!-- Written by scripts/games_catalog.py from release/games.tsv, release/release-titles.txt and the profiles. Edit release/games.tsv,
 not this page. -->
 
-Peanuts Native 0.2.3 includes 197 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.3 includes 200 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 > [!NOTE]
 > Game profiles and build kits are now managed in [peanuts-kits](https://github.com/davdxpx/peanuts-kits#supported-games). See that repository for the full searchable list, kit versions, updates, and kit-in-progress tracking.
@@ -55,10 +55,11 @@ Peanuts Native 0.2.3 includes 197 games. The Companion column shows whether a ga
 | DRAGON BALL FIGHTERZ | `0100A250097F0000` | 1.0.0, 1.33 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET | `010051C0134F8000` | 1.70 | No |  |
 | DRAGON BALL: Sparking! ZERO | `010035F022078000` | 1.0.0, 2.0.76 | Yes | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
+| Dragon Quest Builders 2 | `01001C500E72E000` | 1.7.3 | No |  |
 | DRAGON QUEST I & II HD-2D Remake | `0100D7C01F254000` | 1.0.2 | No | <a href="https://github.com/KylerN45"><img src="https://img.shields.io/badge/KylerN45-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="KylerN45"></a><br><a href="https://github.com/giftederic"><img src="https://img.shields.io/badge/giftederic-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="giftederic"></a> |
 | DRAGON QUEST III HD-2D Remake | `01003E601E324000` | 1.1.2 | Yes |  |
 | DRAGON QUEST VII Reimagined | `0100A9D01C446000` | 1.0.0, 1.1.0, 1.2.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
-| DRAGON QUEST XI S | `01006C300E9F0000` | 1.0.4 | Yes |  |
+| DRAGON QUEST XI S | `01006C300E9F0000` | 1.0.3, 1.0.4 | Yes |  |
 | DreadOut 2 | `010032B01C6F2000` | 0.7 | No | <a href="https://github.com/ridhanwara"><img src="https://img.shields.io/badge/ridhanwara-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ridhanwara"></a> |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Europa | `0100C8E01DD16000` | 1.4.0 | No |  |
@@ -133,6 +134,7 @@ Peanuts Native 0.2.3 includes 197 games. The Companion column shows whether a ga
 | Pepper Grinder | `0100B98019068000` | 1.0.4 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Persona 4 Golden | `010062B01525C000` | 1.0.2 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Persona 5 Royal | `01005CA01580E000` | 1.0.2 | Yes |  |
+| Persona 5 Royal (Asia) | `01004B10157F2000` | 1.0.2 | No |  |
 | PICROSS S | `0100BA0003EEA000` | 1.6.2 | No | <a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
 | PICROSS S GENESIS & Master System edition | `010089701567A000` | 1.1.0 | No | <a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
 | PICROSS S2 | `0100C9600A88E000` | 1.5.3 | No | <a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
@@ -197,6 +199,7 @@ Peanuts Native 0.2.3 includes 197 games. The Companion column shows whether a ga
 | TRIANGLE STRATEGY | `0100CC80140F8000` | 1.1.1 | No | <a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |
 | TUNIC | `0100DA801624E000` | 1.0.3 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Unicorn Overlord | `010069401ADB8000` | 1.05 | No |  |
+| Unicorn Overlord (Asia) | `010054B01AD92000` | 1.05 | No |  |
 | Untitled Goose Game | `010082400BCC6000` | 458752 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Viewfinder | `0100F9D023176000` | 1.0.0 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | WarioWare: Get It Together! | `0100563010E0C000` | 1.0.0 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |

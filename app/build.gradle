@@ -734,6 +734,22 @@ if (nxPackEngine == 'native') {
             logger.lifecycle(out)
         }
     }
+    // the stage's libnxpack.so must export the JNI symbols this tree's dm_pack.c defines (dev.peanuts.app.PackNative since the 0.2.3 package
+    // rename): a stage built before a rename carries the old class name in its symbols, JNI finds none of them, and every on-device Prepare
+    // dies at PackNative.init0 with UnsatisfiedLinkError (2026-12-31: the 2026-12-22 stage shipped in 0.2.3.3-0.2.3.9, phone builds all broken)
+    def nxpackCheck = tasks.register('nxPackNxpackCheck') {
+        def lib = new File(stage, 'lib/libnxpack.so'), src = new File(repo, 'packer/android/dm_pack.c')
+        inputs.files(lib, src)
+        doLast {
+            def want = []
+            (src.text =~ /Java_[A-Za-z0-9_]+/).each { want << it }
+            want = want.unique()
+            def have = new String(lib.bytes, 'ISO-8859-1')
+            def missing = want.findAll { !have.contains(it) }
+            if (!want || missing)
+                throw new GradleException("$lib does not export this tree's JNI symbols ${missing ?: want} (a stage built before a package rename?): rebuild the stage (packer/android/build.sh <work dir> python; Linux: scripts/ondevice-stage.sh <work dir> python)")
+        }
+    }
     // the stage's libdmsh_spvn.so must be built from this tree's spvn.c: it carries that file's SHA-256 (spvn_source), and vk_android_spvn.py on the
     // phone runs the Python passes instead of a library of other sources (slow, but the same shaders); this says so at build time
     def spvnCheck = tasks.register('nxPackSpvnCheck') {
@@ -771,7 +787,7 @@ if (nxPackEngine == 'native') {
         }
     }
     def jni = tasks.register('nxPackJni', Sync) {
-        dependsOn xlateCheck, spvnCheck, rwspinCheck, unoodleCheck   // spvnCheck, rwspinCheck, unoodleCheck
+        dependsOn xlateCheck, nxpackCheck, spvnCheck, rwspinCheck, unoodleCheck   // spvnCheck, rwspinCheck, unoodleCheck
         from(new File(stage, 'lib')) { include 'libpython3.14.so', 'libnxpack.so', 'libzbicdec.so', 'libcra.so', 'libdmsh_xlate.so', 'libSPIRV-Tools-shared.so' }
         from(new File(stage, 'lib')) { include 'libdmsh_spvn.so', 'libdmsh_rwspin.so', 'libunoodle.so' }
         into nxPack.map { it.dir('jni/arm64-v8a') }

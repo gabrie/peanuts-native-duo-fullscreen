@@ -32,6 +32,7 @@ final class CompanionPresentation extends Presentation {
         w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);   // the whole screen, under a navigation bar if the display has one (as BottomScreen)
         w.setNavigationBarColor(0);
         w.setStatusBarColor(0);
+        dev.peanuts.ui.Themes.apply(getContext());   // the chosen theme: a presentation context starts from the display, else pn_* resolve to magenta
         View root = page.create();
         root.setFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener((v, in) -> WindowInsets.CONSUMED);   // no inset padding: the page is the full 1280x960

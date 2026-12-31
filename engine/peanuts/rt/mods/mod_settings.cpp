@@ -71,9 +71,9 @@ std::vector<SettingDef> ParseSettings(const nlohmann::json& list) {
         }
         if (type == "toggle") {
             def.type = SettingDef::Type::Toggle;
-            // Two "choices" rename OFF / ON.
+            // Two "choices" rename 关 / 开.
             def.choices = choices.size() == 2 ? std::move(choices)
-                                              : std::vector<std::string>{"OFF", "ON"};
+                                              : std::vector<std::string>{"关", "开"};
         } else if (type == "choice") {
             if (choices.size() < 2) {
                 LOG_WARNING(Core, "DSMod: setting '{}' needs at least two choices", def.flag);
@@ -114,7 +114,7 @@ void ApplySettings(const std::vector<SettingDef>& settings, Manifest& manifest) 
 
     Page page;
     page.id = std::string{SettingsPageId};
-    page.title = "SETTINGS";
+    page.title = "设置";
     page.no_auto_leave = true; // a page bind never pulls the player out of their settings
 
     Widget back;
@@ -133,7 +133,7 @@ void ApplySettings(const std::vector<SettingDef>& settings, Manifest& manifest) 
     back_button.bg = SettingsRow;
     back_button.color = SettingsText;
     back_button.align = 1;
-    back_button.text = "< BACK";
+    back_button.text = "< 返回";
     back_button.text_scale = std::max(3, title_h / 20);
     back_button.on_tap = std::format("{}back", SettingsActionPrefix);
     page.widgets.push_back(std::move(back_button));
@@ -143,7 +143,7 @@ void ApplySettings(const std::vector<SettingDef>& settings, Manifest& manifest) 
     title.id = "@settings.title";
     title.rect = {w / 2, margin + (title_h - title_scale * 5) / 2, 0, 0};
     title.align = 1;
-    title.text = "SETTINGS";
+    title.text = "设置";
     title.text_scale = title_scale;
     title.color = SettingsText;
     page.widgets.push_back(std::move(title));

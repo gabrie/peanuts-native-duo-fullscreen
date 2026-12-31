@@ -135,6 +135,16 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 解决：保留上游在线下载和设置页入口，在游戏页 Companion 区恢复两行——「Install from file」走现有 KitFile 文件选择、限本游戏安装 `.dsmod.zip`（0.2.3.2，Gabrie 实机确认入口在）；「Remove companion」装了才显示，点开走原确认框删当前游戏 companion，删完行自动隐藏、companion 行刷新（0.2.3.3）。改动三文件：`CompanionSection.java` 加两行、`KitImportUi.java` 加 `pickCompanion()` / `removeCompanion()`、`KitRows.java` 的 `companion()` 返回实例并加 `reload()` 供装/删后刷新。
 
+### 圣兽之王港版登记、Peanut Duo 显示名、设置页中文、官方下屏启动页、手机编译修复（2026-12-31，0.2.3.4–0.2.3.10）
+
+问题与解决，逐项：
+
+1. **圣兽之王港版（亚版）显示不支持**：游戏档案 `games/010054B01AD92000/`（1.05 / v262144）已在仓库里，但登记缺了五处——`release/release-titles.txt`、`app/gradle.properties` 的 nxGames、`release/games.tsv`、游戏目录（`release/games.json` + `app/src/main/res/raw/peanuts_games.json` + `peanuts-docs/players/supported-games.md`）、kit 文件，app 因此报不支持。解决：五处补齐（新增 `kits/games/010054B01AD92000.tsv`，kit 1.0.0；目录用 `scripts/games_catalog.py` 重新生成，共 200 个游戏，顺带恢复目录里缺失的勇者斗恶龙建造者 2 港版与女神异闻录 5 皇家版亚版条目）。港版 kit 无远程 release，构建时与 P5R 亚版一样用 `-PnxKitsBundled=01004B10157F2000,010054B01AD92000` 捆入 APK。Gabrie 实机确认游戏与 companion 适配正常。
+2. **左上角仍显示 Peanuts Native 与旧版本号**：标题在 `MainActivity.java` 写死 "Peanuts Native"，副标题走 build 标识且四段版本号被截成三段。解决：标题改 "Peanut Duo"，副标题直接用完整 `BuildConfig.VERSION_NAME`；`AboutPage.java`、`SettingsPage.java`、`BottomPanel.java` 同步。桌面图标名仍是 Peanuts Duo（构建 label），未动。
+3. **companion 设置页 SETTINGS / BACK 英文**：设置页由 peanutduo 引擎 `engine/peanuts/rt/mods/mod_settings.cpp` 生成、写死英文，不在 companion 包里。解决：SETTINGS→设置、`< BACK`→`< 返回`、默认 OFF/ON→关/开，对全部 companion 的设置页生效。运行时 "UPDATE EDEN DUO" 更新提示与 "OFFSET DEBUG" 调试页仍是英文（运行时英文字体，改中文会空白），未动。
+4. **下屏启动页与官方不一致、底色洋红**：companion 窗口接管后、模块页面出来前显示的是自创等待页（黑底 / waiting for the host），官方 0.2.3 下屏是游戏封面大图居中 + 游戏名 + Starting the companion + 进度条 + 奶油色漂移背景；第一版修复又因 `CompanionPresentation` 没调 `Themes.apply()`，`pn_bg` 主题属性解析成洋红。解决：不自创，等待状态直接用官方 `StartView`（封面按 TitleID 从图标目录读、与 GameScreen 同源，游戏名、Starting the companion、进度动画、与上屏一致的漂移背景），`CompanionPresentation` 建页前 `Themes.apply()`；companion 页面出来后隐藏启动页、停动画、恢复黑底。开发读数仅在宿主有值时显示。
+5. **手机上编译（Prepare/build）全部失败**：上游 0.2.3 把 Java 包名从 `dev.nxnative.android` 改成 `dev.peanuts.app`，合并后打包仍从 stage 拷 2026-12-22 的旧预编译 `libnxpack.so`（不在源码里、合并代码不会自动重编），其 JNI 符号还是旧包名 `Java_dev_nxnative_android_PackNative_init0`，与新类名对不上，一调 `PackNative.init0` 就 `UnsatisfiedLinkError`；0.2.3.3–0.2.3.9 所有游戏的手机端编译全坏（游戏运行与 companion 不受影响），0.2.2.9 因包名还是旧的反而可以。构建没拦下是因为 `app/build.gradle` 对 stage 其他库都有防旧检查，唯独 libnxpack 没有。解决：用当前源码 `packer/android/dm_pack.c` 重编 stage 的 libnxpack（stage 是本机构建产物、不进仓库）；`app/build.gradle` 新增 `nxPackNxpackCheck`，从本树 `dm_pack.c` 提取全部 `Java_*` JNI 符号、要求 stage 的 libnxpack 全部导出，缺一构建直接报错（已双向实测：新库构建成功、换回旧库构建失败并报缺三个新符号）。0.2.3.10 已装 Lite+，拆包验新符号齐、旧符号 0、不捆绑 companion、双 kit 内置都在；实机真正跑一次手机 Prepare/build 尚未验证。规矩自此：以后出版本必查手机编译；更新上游必查 stage 预编译库与 JNI 符号（清单已写 Engram 20261231-001）。
+
 ## 原版项目
 
 其余一切——完整功能表、支持游戏表、安装、设置、伴随程序系统、常见问题、致谢与许可——都是原版的。原版 README 在这里：

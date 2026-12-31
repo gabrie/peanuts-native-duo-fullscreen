@@ -42,6 +42,7 @@
     "0100C49025D3E000",
     "010051F0207B2000",
     "010069401ADB8000",
+    "010054B01AD92000",
     "0100DCA0064A6000",
     "0100F43008C44000",
     "0100DAE01E4C8000",
@@ -198,7 +199,9 @@
     "0100E870163CA000",
     "01007B102141A000",
     "010047000E9AA000",
-    "0100E21011446000"
+    "0100E21011446000",
+    "01004B10157F2000",
+    "01001C500E72E000"
   ],
   "games": [
     {
@@ -1178,6 +1181,26 @@
       "note": "games/010035F022078000/README.md"
     },
     {
+      "title_id": "01001C500E72E000",
+      "name": "Dragon Quest Builders 2",
+      "profile_name": "Dragon Quest Builders 2",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.7.3"
+        }
+      ],
+      "readme_update": "1.7.3",
+      "package": "v262144",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/01001C500E72E000/game.tsv",
+      "note": "games/01001C500E72E000/README.md"
+    },
+    {
       "title_id": "0100D7C01F254000",
       "name": "DRAGON QUEST I & II HD-2D Remake",
       "profile_name": "DRAGON QUEST I & II HD-2D Remake",
@@ -1261,9 +1284,14 @@
           "version": "v262144",
           "number": 262144,
           "display": "1.0.4"
+        },
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
         }
       ],
-      "readme_update": "1.0.4",
+      "readme_update": "1.0.3, 1.0.4",
       "package": "v262144",
       "companion": true,
       "since": "0.1.10",
@@ -2916,6 +2944,26 @@
       "note": "games/01005CA01580E000/README.md"
     },
     {
+      "title_id": "01004B10157F2000",
+      "name": "Persona 5 Royal (Asia)",
+      "profile_name": "Persona 5 Royal (Asia)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v65536",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/01004B10157F2000/game.tsv",
+      "note": "games/01004B10157F2000/README.md"
+    },
+    {
       "title_id": "0100BA0003EEA000",
       "name": "PICROSS S",
       "profile_name": "Picross S",
@@ -4336,6 +4384,26 @@
       "aka": [],
       "profile": "games/010069401ADB8000/game.tsv",
       "note": "games/010069401ADB8000/README.md"
+    },
+    {
+      "title_id": "010054B01AD92000",
+      "name": "Unicorn Overlord (Asia)",
+      "profile_name": "Unicorn Overlord (Asia)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.05"
+        }
+      ],
+      "readme_update": "1.05",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/010054B01AD92000/game.tsv",
+      "note": "games/010054B01AD92000/README.md"
     },
     {
       "title_id": "010082400BCC6000",

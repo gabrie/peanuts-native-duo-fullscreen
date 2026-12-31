@@ -27,6 +27,10 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 import dev.peanuts.Bridge;
+import dev.peanuts.app.PeanutBackgroundView;
+import dev.peanuts.app.R;
+import dev.peanuts.ui.PUi;
+import dev.peanuts.ui.StartView;
 
 /**
  * The companion page: CompanionPresentation shows it on the second display, CompanionScreen on the built-in one when Swap screens moved the game to the other
@@ -43,6 +47,9 @@ final class CompanionPage {
     private ImageView image;      // the ImageView, null beside the game
     private PageSurface surface;  // the PageSurface, null elsewhere
     private LinearLayout textRoot;
+    private PeanutBackgroundView bg;
+    private StartView start;
+    private FrameLayout root;
     private Bitmap bitmap;
     private ByteBuffer pixels;
     private int pw, ph;   // the page's size
@@ -88,8 +95,11 @@ final class CompanionPage {
                 } catch (RuntimeException e) { android.util.Log.w("peanuts", "companion: cannot watch brightness: " + e); }
             }
         }
-        FrameLayout root = new FrameLayout(getContext());
-        root.setBackgroundColor(Color.BLACK);
+        root = new FrameLayout(getContext());
+        root.setBackgroundColor(PUi.col(getContext(), R.color.pn_bg));
+        bg = new PeanutBackgroundView(getContext());   // the waiting page carries the same drifting background as the top screen start page, not black
+        bg.setRunning(true);
+        root.addView(bg, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         if (beside) { surface = new PageSurface(getContext()); page = surface; }
         else { image = new ImageView(getContext()); image.setScaleType(ImageView.ScaleType.FIT_CENTER); page = image; }
         page.setVisibility(View.GONE);
@@ -97,14 +107,20 @@ final class CompanionPage {
         page.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { panelSet = false; tellPanel(); crtKey = null; });
         page.setHapticFeedbackEnabled(true);
         root.addView(page, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // Until the companion page is up, the official start page (GameScreen/StartView): cover, name, Starting the companion, progress
+        start = new StartView(getContext());
+        start.bind(gameName, null);
+        start.status("Starting the companion");
+        start.setAnimating(true);
+        root.addView(start, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        loadIcon();
         textRoot = new LinearLayout(getContext());
         textRoot.setOrientation(LinearLayout.VERTICAL);
         textRoot.setGravity(Gravity.CENTER_HORIZONTAL);
         textRoot.setPadding(32, 48, 32, 32);
-        textRoot.setBackgroundColor(Color.rgb(0x14, 0x12, 0x0c));
-        textRoot.addView(text("Peanuts Native", 30, Color.rgb(0xff, 0xd9, 0x5a), Typeface.DEFAULT_BOLD));
-        textRoot.addView(text(gameName, 22, Color.WHITE, Typeface.DEFAULT));
-        values = text("", 18, Color.LTGRAY, Typeface.MONOSPACE);
+        textRoot.setBackgroundColor(Color.TRANSPARENT);
+        textRoot.setVisibility(View.GONE);   // developer readout only, once the host reports values
+        values = text("", 18, PUi.col(getContext(), R.color.pn_text_2), Typeface.MONOSPACE);
         values.setGravity(Gravity.START);
         textRoot.addView(values);
         root.addView(textRoot, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -166,6 +182,19 @@ final class CompanionPage {
         if (p.screenBrightness != value) { p.screenBrightness = value; getWindow().setAttributes(p); }
     }
 
+
+    /** The game's cover for the start page, as GameScreen loads it */
+    private void loadIcon() {
+        String id = Companion.runningTitleId();
+        if (id == null) return;
+        java.io.File f = new java.io.File(dev.peanuts.PeanutsPrefs.iconsDir(getContext()), id + ".png");
+        if (!f.isFile()) return;
+        new Thread(() -> {
+            Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath());
+            if (b != null) ui.post(() -> { if (start != null) start.icon(b); });
+        }, "peanuts-companion-icon").start();
+    }
+
     private void poll() {
         tellPanel(); tellBattery();
         int w = Bridge.pageWidth(), h = Bridge.pageHeight();
@@ -183,17 +212,19 @@ final class CompanionPage {
             try { fresh = Bridge.frame(pixels, w, h); } catch (UnsatisfiedLinkError e) { fresh = false; }
             if (fresh) { pixels.rewind(); bitmap.copyPixelsFromBuffer(pixels); if (image != null) image.invalidate(); else surface.paint(); }
             crt();
-            if (page.getVisibility() != View.VISIBLE) { page.setVisibility(View.VISIBLE); textRoot.setVisibility(View.GONE); }
+            if (page.getVisibility() != View.VISIBLE) { page.setVisibility(View.VISIBLE); textRoot.setVisibility(View.GONE); start.setVisibility(View.GONE); start.setAnimating(false); bg.setVisibility(View.GONE); bg.setRunning(false); root.setBackgroundColor(Color.BLACK); }
             pollHaptic();
             ui.postDelayed(this::poll, POLL_MS);
             return;
         }
         if (++pollTick % (TEXT_POLL_MS / POLL_MS) == 0 || values.length() == 0) {
             Map<String, String> v = Bridge.values();
-            StringBuilder sb = new StringBuilder();
-            if (v.isEmpty()) sb.append("waiting for the host…");
-            for (Map.Entry<String, String> e : v.entrySet()) sb.append(String.format("%-12s %s\n", e.getKey(), e.getValue()));
-            values.setText(sb.toString());
+            if (!v.isEmpty()) {   // developer readout replaces the start page only when the host reports values
+                StringBuilder sb = new StringBuilder();
+                for (Map.Entry<String, String> e : v.entrySet()) sb.append(String.format("%-12s %s\n", e.getKey(), e.getValue()));
+                values.setText(sb.toString());
+                if (textRoot.getVisibility() != View.VISIBLE) { textRoot.setVisibility(View.VISIBLE); start.setVisibility(View.GONE); start.setAnimating(false); }
+            }
         }
         ui.postDelayed(this::poll, POLL_MS);
     }
