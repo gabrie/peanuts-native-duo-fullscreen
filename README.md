@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="status" src="https://img.shields.io/badge/release-0.2.2.14-brightgreen">
+  <img alt="status" src="https://img.shields.io/badge/release-0.2.3.10-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%2013%2B-green">
 </p>
@@ -38,9 +38,17 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 - 按名字识别 Retroid 自家手柄（`retroidOwn`），归类为掌机内置手柄，和原版对 AYN「Odin Controller」的特殊处理同理。
 - 震动强度倍率按 Duo 的马达调高：弱 / 中 / 强分别为游戏震动的 **1.5 倍 / 2 倍 / 2.5 倍**，原版是 0.5 / 1 / 1.5 倍。关闭档不变。震动支持 DUO 三款机器（Duo、Duo Lite、Duo Lite Plus）。
 
+### 显示名、设置页中文、官方下屏启动页、手机编译修复（0.2.3.4–0.2.3.10）
+
+- **显示名**：应用内标题改 **Peanut Duo**，副标题显示完整四段版本号（不再写死 Peanuts Native、不再截成三段）；桌面图标名 Peanuts Duo。
+- **companion 设置页中文**：设置页由宿主引擎生成，SETTINGS / BACK / OFF / ON 改为设置 / 返回 / 关 / 开，对全部 companion 生效。
+- **官方下屏启动页**：游戏启动、companion 页面出来前，下屏显示官方启动页（游戏封面大图居中 + 游戏名 + Starting the companion + 进度条 + 与上屏一致的奶油色漂移背景），不自创等待页。
+- **手机上编译（Prepare/build）修复**：上游 0.2.3 改 Java 包名后，打包仍用旧预编译 `libnxpack.so`，JNI 符号对不上，0.2.3.3–0.2.3.9 手机编译全坏；0.2.3.10 重编该库并加构建防旧检查（stage 库旧了构建直接报错）。规矩：以后出版本必查手机编译，更新上游必查 stage 预编译库与 JNI 符号。实机真正跑一次手机 Prepare/build 尚未验证。
+- **Thor / 4:3 规矩**：伴随程序判断是不是 Thor——Thor 保持官方原 8:7 下屏，其他机器适配 4:3，自动切换（见下表说明）。
+
 ### 汉化适配过的游戏
 
-下面是全部做过下屏汉化 / 适配的游戏（下屏按 Duo Lite Plus 的 1280×960 全屏适配，名词按游戏官方中文）。「原版是否支持」指原版 igawa6/peanuts-native 是否支持该游戏的这个版本 / 地区版：
+下面是全部做过下屏汉化 / 适配的游戏（名词按游戏官方中文）。下屏适配规矩（2026-12-31 定）：**判断是不是 Thor——Thor 保持官方原 8:7 下屏（1240×1080），其他机器适配 4:3（1280×960）**，伴随程序按面板比例自动切换，不用手动选；Thor 实机尚未验证。「原版是否支持」指原版 igawa6/peanuts-native 是否支持该游戏的这个版本 / 地区版：
 
 | 游戏 | Title ID | 版本 | 原版 | 适配 / 汉化 |
 | --- | --- | --- | --- | --- |
@@ -49,11 +57,15 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 | [塞尔达传说 智慧再现](https://github.com/gabrie/Peanuts-Native-Companion-Echoes-of-Wisdom-CN) | `01008CF01BAAC000` | 1.1.0 | 是 | 官方伴随程序画布与布局适配 1280×960；文字读游戏本地化，游戏切中文即中文显示。 |
 | [塞尔达传说 旷野之息](https://github.com/gabrie/Peanuts-Native-Companion-Breath-of-the-Wild-CN) | `01007EF00011E000` | 1.9.0 | 是 | 下屏汉化，名词对照游戏官方简中，自带中文字体图集，1280×960 适配。 |
 | [塞尔达传说 王国之泪](https://github.com/gabrie/Peanuts-Native-Companion-Tears-of-the-Kingdom-Wild-CN) | `0100F2C0115B6000` | 1.4.3 | 是 | 下屏汉化，中文美术包（物品名 / 图标）并入同一 zip，1280×960 适配。 |
-| [女神异闻录 5 皇家版（亚版）](https://github.com/gabrie/Peanuts-Native-Companion-P5R-CN) | `01004B10157F2000` | 1.0.2 | 否 | 本分支版本把亚版加入发布游戏列表（198 → 200 个）开箱支持；伴随程序适配亚版编号并全汉化（界面、地点、日期、物品 / 技能 / 人格面具名）。 |
-| [勇者斗恶龙 建造者 2（港版）](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | 否 | 本分支版本新增港版游戏档案并调通验证（含捕获 6 个缺失的运行时 GLSLC 着色器）；伴随程序由官方欧版适配港版并汉化。 |
-| [勇者斗恶龙 XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | 否 | 本分支版本补登记 1.0.3（模块与 1.0.4 相同，不补会被报 "wrong version"）；伴随程序地图铺满全宽、跟随主角滚动。现状版，未汉化、未做完。 |
+| [女神异闻录 5 皇家版（亚版）](https://github.com/gabrie/Peanuts-Native-Companion-P5R-CN) | `01004B10157F2000` | 1.0.2 | 否 | 本分支版本把亚版加入发布游戏列表开箱支持；伴随程序适配亚版编号并全汉化（界面、地点、日期、物品 / 技能 / 人格面具名）；2026-12-31 加 Thor 判断（Thor 原 8:7、其他 4:3，cn7 包）。 |
+| [勇者斗恶龙 建造者 2（港版）](https://github.com/gabrie/Peanuts-Native-Companion-DQB2-CN) | `01001C500E72E000` | 1.7.3 | 否 | 本分支版本新增港版游戏档案并调通验证（含捕获 6 个缺失的运行时 GLSLC 着色器）；伴随程序由官方欧版适配港版并汉化，2026-12-31 移植官方 1.0.1 的 HP 超上限修复（1.0.4），Gabrie 实机确认可正常使用。 |
+| [勇者斗恶龙 XI S](https://github.com/gabrie/Peanuts-Native-Companion-DQ11S-CN) | `01006C300E9F0000` | 1.0.3 | 否 | 本分支版本补登记 1.0.3（模块与 1.0.4 相同，不补会被报 "wrong version"）；2026-12-31 基于官方 1.1.0 完成适配与汉化（1.1.2）：动态文本读游戏简中文本表、中文字体、Thor 判断 / 4:3 适配，触摸操作默认关（触摸会写存档，先备份）；Gabrie 实机确认可用。 |
 | [宝可梦传说 阿尔宙斯](https://github.com/gabrie/Peanuts-Native-Companion-Pokemon-Arceus-CN) | `01001F5010DFA000` | 1.1.1 | 是 | 下屏全屏汉化：宝可梦名 / 道具 / 招式等走游戏官方简中文本表，硬编码界面字符串按官方用词翻译。 |
 | [星之卡比 探索发现](https://github.com/gabrie/Peanuts-Native-Companion-Kirby-FL-CN) | `01004D300C5AE000` | 1.1.0 | 是 | 下屏全屏汉化：关卡 / 任务 / 复制能力等走游戏官方简中文本表；修复原伴随程序下屏不跟随（holder 在线程栈映射读被拒，pipe 兜底读）与字体三处 bug。 |
+| [集合啦！动物森友会](https://github.com/gabrie/Peanuts-Native-Companion-Animal-Crossing-CN) | `01006F8002326000` | 3.0.3 | 是 | 官方 1.0.1 适配并汉化（1.0.2，含 3 个 DLC）；实机启动 / 下屏尚未验证。 |
+| [圣兽之王（港版）](https://github.com/gabrie/Peanuts-Native-Companion-UnicornOverlord-CN) | `010054B01AD92000` | 1.05 | 否 | 2026-12-31 新增：本分支版本补齐港版登记五处（发布列表 / nxGames / 游戏目录 / kit 等，kit 捆入 APK）开箱支持；伴随程序由官方美版（`010069401ADB8000`）适配港版并全汉化（1.0.4，动态名字读游戏简中表、防剧透、头像表港版偏移修复），Thor 判断 / 4:3 适配；Gabrie 实机确认基本可用。任务页点任务 / 取消固定会写存档，先备份。 |
+| [节奏天国 奇迹之星](https://github.com/gabrie/Peanuts-Native-Companion-Rhythm-Kingdom-Groove-CN) | `0100D9F01D474000` | 1.0.0 | 是 | 2026-12-31 新增：官方伴随程序适配并全汉化（1.0.2，英文全在图片里、按原尺寸颜色重绘中文，名词查游戏官方简中），Thor 判断 / 4:3 适配，不写存档；Gabrie 实机确认可用。 |
+| [女神异闻录 4 黄金版](https://github.com/gabrie/Peanuts-Native-Companion-P4G-CN) | `010062B01525C000` | 1.0.2 | 是 | 2026-12-31 新增：官方伴随程序适配并全汉化（1.0.9，标签 / 动态名字 / 说明全中文，名词查游戏官方简中；去掉官方「游戏语言必须设英语」的限制，中文下直接进下屏），Thor 判断 / 4:3 适配；Gabrie 实机确认看上去正常。触摸会写存档（用治疗道具 / 换装备 / 换人格面具直接作用于运行中的游戏），先备份。 |
 
 ### Unreal Engine 4.18 启动崩溃修复
 
@@ -100,7 +112,7 @@ Duo 的内置手柄把自己报告成外置 USB 设备（"Retroid Pocket Control
 
 ### 基线与版本
 
-本分支版本基于原版开发线（0.2.2.12 开发基线），不是原版最后一个正式版；当前构建为 **0.2.2.18**。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
+本分支版本基于原版开发线，已合并上游 0.2.3；当前构建为 **0.2.3.10**（2026-12-31）。和原版一样，APK 不捆绑任何伴随程序，伴随程序以 `.dsmod.zip` 单独安装。
 
 ## Supported games
 
